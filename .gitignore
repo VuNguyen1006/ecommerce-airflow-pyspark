@@ -1,0 +1,36 @@
+# Data (download data.csv from Kaggle into data/, never commit it)
+data/
+*.parquet
+*.crc
+_SUCCESS
+
+# Airflow / Spark runtime
+/logs/
+airflow.db
+airflow.cfg
+airflow-webserver.pid
+webserver_config.py
+standalone_admin_password.txt
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets and local environment
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
