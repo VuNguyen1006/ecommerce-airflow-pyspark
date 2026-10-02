@@ -1,5 +1,6 @@
-# Data (download data.csv from Kaggle into data/, never commit it)
-data/
+# Data: only the source data.csv is committed; everything derived stays local
+data/*
+!data/data.csv
 *.parquet
 *.crc
 _SUCCESS

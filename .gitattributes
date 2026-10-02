@@ -9,3 +9,4 @@
 *.docx binary
 *.xlsx binary
 *.mp4 binary
+data/data.csv -text
