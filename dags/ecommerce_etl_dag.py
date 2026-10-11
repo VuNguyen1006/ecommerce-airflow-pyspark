@@ -1,0 +1,202 @@
+"""Daily orchestration for the UCI Online Retail PySpark pipeline.
+
+Airflow decides *when* the jobs run and handles their dependencies.  The
+transformation work stays in the PySpark applications submitted to the shared
+Spark cluster.  A run's logical date is the raw/curated data partition date.
+"""
+
+import csv
+import json
+import logging
+import os
+from datetime import timedelta
+from pathlib import Path
+
+import pendulum
+from airflow import DAG
+from airflow.exceptions import AirflowException, AirflowSkipException
+from airflow.operators.empty import EmptyOperator
+from airflow.operators.python import PythonOperator
+from airflow.providers.apache.spark.operators.spark_submit import (
+    SparkSubmitOperator,
+)
+from airflow.utils.trigger_rule import TriggerRule
+
+log = logging.getLogger(__name__)
+
+DATA_ROOT = os.environ.get("PROJECT_DATA_ROOT", "/opt/project/data")
+SCRIPTS_ROOT = os.environ.get("PROJECT_SCRIPTS_ROOT", "/opt/project/scripts")
+RAW_HEADER = [
+    "InvoiceNo",
+    "StockCode",
+    "Description",
+    "Quantity",
+    "InvoiceDate",
+    "UnitPrice",
+    "CustomerID",
+    "Country",
+]
+
+
+def partition_date(context):
+    """Return the UTC logical date used for every data path.
+
+    Airflow's manual trigger command gives a daily run an interval ending on
+    its execution date.  The project contract is explicit that ``{{ ds }}``
+    names the raw partition, so use the logical date rather than the preceding
+    interval start for both manual runs and backfills.
+    """
+    return context["logical_date"].in_timezone("UTC").date().isoformat()
+
+
+def validate_raw_data(**context):
+    """Validate the landing file before requesting Spark resources.
+
+    This dataset intentionally has days without transactions.  A missing file
+    is therefore a successful skip, whereas an empty file or bad header is an
+    operational failure that Airflow may retry.
+    """
+    day = partition_date(context)
+    raw_file = Path(DATA_ROOT) / "raw" / f"dt={day}" / "transactions.csv"
+
+    if not raw_file.is_file():
+        raise AirflowSkipException(
+            f"No raw partition for {day}: {raw_file}. Treating as no-data day."
+        )
+    if raw_file.stat().st_size == 0:
+        raise AirflowException(f"Raw partition is empty: {raw_file}")
+
+    try:
+        with raw_file.open("r", encoding="utf-8", newline="") as handle:
+            reader = csv.reader(handle)
+            header = next(reader, None)
+            first_row = next(reader, None)
+    except OSError as exc:
+        raise AirflowException(f"Cannot read raw partition {raw_file}: {exc}") from exc
+
+    if header != RAW_HEADER:
+        raise AirflowException(
+            f"Unexpected raw header for {day}. Expected {RAW_HEADER}; got {header}."
+        )
+    if not first_row:
+        raise AirflowException(f"Raw partition has a header but no data rows: {raw_file}")
+    if len(first_row) != len(RAW_HEADER):
+        raise AirflowException(
+            f"First raw data row has {len(first_row)} fields, expected "
+            f"{len(RAW_HEADER)}: {raw_file}"
+        )
+
+    result = {"status": "READY", "date": day, "path": str(raw_file)}
+    log.info("Raw validation succeeded: %s", result)
+    return result
+
+
+def _read_metrics(day, name):
+    path = Path(DATA_ROOT) / "audit" / "dq_metrics" / f"dt={day}" / name
+    if not path.is_file():
+        return {"status": "MISSING", "path": str(path)}
+    try:
+        with path.open(encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "UNREADABLE", "path": str(path), "error": str(exc)}
+
+
+def notify_completion(**context):
+    """Log a compact, durable run summary from the jobs' metrics artifacts."""
+    day = partition_date(context)
+    dag_run = context["dag_run"]
+    task_states = {
+        task_instance.task_id: task_instance.state
+        for task_instance in dag_run.get_task_instances()
+        if task_instance.task_id != "notify_completion"
+    }
+    summary = {
+        "date": day,
+        "task_states": task_states,
+        "clean": _read_metrics(day, "clean.json"),
+        "rfm": _read_metrics(day, "rfm.json"),
+        "anomalies": _read_metrics(day, "anomalies.json"),
+    }
+    log.info("E-commerce ETL run summary: %s", json.dumps(summary, sort_keys=True))
+    return summary
+
+
+default_args = {
+    "owner": "data-engineering",
+    "depends_on_past": False,
+    "retries": 2,
+    "retry_delay": timedelta(minutes=5),
+    "retry_exponential_backoff": True,
+    "max_retry_delay": timedelta(minutes=30),
+    "execution_timeout": timedelta(hours=2),
+}
+
+with DAG(
+    dag_id="ecommerce_daily_etl",
+    description="Daily UCI Online Retail cleaning, RFM and anomaly pipeline.",
+    default_args=default_args,
+    start_date=pendulum.datetime(2010, 12, 1, tz="UTC"),
+    schedule="@daily",
+    catchup=False,
+    max_active_runs=1,
+    tags=["ecommerce", "pyspark", "daily-etl"],
+    doc_md=__doc__,
+) as dag:
+    start_pipeline = EmptyOperator(task_id="start_pipeline")
+
+    raw_validation = PythonOperator(
+        task_id="validate_raw_data",
+        python_callable=validate_raw_data,
+    )
+
+    submit_pyspark_etl = SparkSubmitOperator(
+        task_id="submit_pyspark_etl",
+        conn_id="spark_default",
+        application=os.path.join(SCRIPTS_ROOT, "pyspark_clean.py"),
+        application_args=[
+            "--date",
+            "{{ ds }}",
+            "--data-root",
+            DATA_ROOT,
+        ],
+        name="ecommerce-clean-{{ ds_nodash }}",
+        verbose=False,
+    )
+
+    compute_rfm_metrics = SparkSubmitOperator(
+        task_id="compute_rfm_metrics",
+        conn_id="spark_default",
+        application=os.path.join(SCRIPTS_ROOT, "pyspark_rfm.py"),
+        application_args=[
+            "--date",
+            "{{ ds }}",
+            "--data-root",
+            DATA_ROOT,
+        ],
+        name="ecommerce-rfm-{{ ds_nodash }}",
+        verbose=False,
+    )
+
+    detect_anomalies = SparkSubmitOperator(
+        task_id="detect_anomalies",
+        conn_id="spark_default",
+        application=os.path.join(SCRIPTS_ROOT, "pyspark_anomalies.py"),
+        application_args=[
+            "--date",
+            "{{ ds }}",
+            "--data-root",
+            DATA_ROOT,
+        ],
+        name="ecommerce-anomalies-{{ ds_nodash }}",
+        verbose=False,
+    )
+
+    completion = PythonOperator(
+        task_id="notify_completion",
+        python_callable=notify_completion,
+        trigger_rule=TriggerRule.ALL_DONE,
+    )
+
+    start_pipeline >> raw_validation >> submit_pyspark_etl
+    submit_pyspark_etl >> [compute_rfm_metrics, detect_anomalies] >> completion

@@ -1,0 +1,189 @@
+name: ecommerce-airflow-pyspark
+
+x-airflow-common: &airflow-common
+  build:
+    context: ./docker/airflow
+    args:
+      AIRFLOW_IMAGE: apache/airflow:2.10.5-python3.11
+  image: ecommerce-airflow:2.10.5-spark3.5.5
+  env_file:
+    - .env
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@postgres/${POSTGRES_DB:?set in .env}
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?set in .env}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:?set in .env}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "4"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__LOGGING__LOGGING_LEVEL: INFO
+    AIRFLOW__LOGGING__REMOTE_LOGGING: "false"
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+    AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.session
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: utc
+    JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+    PROJECT_DATA_ROOT: /opt/project/data
+    PROJECT_SCRIPTS_ROOT: /opt/project/scripts
+    SPARK_MASTER_HOST: ${SPARK_MASTER_HOST:?set in .env}
+    SPARK_MASTER_PORT: ${SPARK_MASTER_PORT:?set in .env}
+    TZ: ${TZ:-UTC}
+  user: "${AIRFLOW_UID:-50000}:0"
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./scripts:/opt/project/scripts:ro
+    - ./tests:/opt/project/tests:ro
+    - pipeline_data:/opt/project/data
+    - airflow_logs:/opt/airflow/logs
+  networks:
+    - etl-network
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - etl-network
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: ["/bin/bash", "/opt/airflow/init/init-airflow.sh"]
+    environment:
+      <<: *airflow-env
+      AIRFLOW_ADMIN_USERNAME: ${AIRFLOW_ADMIN_USERNAME:?set in .env}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?set in .env}
+      AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL:?set in .env}
+    volumes:
+      - ./docker/airflow/init-airflow.sh:/opt/airflow/init/init-airflow.sh:ro
+      - ./scripts:/opt/project/scripts:ro
+      - pipeline_data:/opt/project/data
+      - airflow_logs:/opt/airflow/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "${AIRFLOW_WEBSERVER_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"from urllib.request import urlopen; urlopen('http://localhost:8080/health').read()\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"from urllib.request import urlopen; urlopen('http://localhost:8974/health').read()\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  spark-master:
+    # Bitnami moved the community Spark tags out of its public registry. Use
+    # the Apache-maintained image and start the standalone daemons explicitly.
+    image: apache/spark:3.5.5-java17-python3
+    command: ["sh", "-c", "umask 000 && exec /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master"]
+    environment:
+      SPARK_MASTER_HOST: spark-master
+      SPARK_MASTER_PORT: "7077"
+      SPARK_MASTER_WEBUI_PORT: "8080"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./scripts:/opt/project/scripts:ro
+      - pipeline_data:/opt/project/data
+    # Docker Desktop bind mounts can be owned by the Airflow driver (UID
+    # 50000). The Apache image only has its built-in ``spark`` user, so run
+    # the local standalone daemons as root to let executors write shared data.
+    # The Airflow driver itself remains the non-root ``airflow`` user.
+    user: "0:0"
+    ports:
+      - "7077:7077"
+      - "${SPARK_MASTER_WEBUI_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:8080 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - etl-network
+
+  spark-worker:
+    image: apache/spark:3.5.5-java17-python3
+    command:
+      ["sh", "-c", "umask 000 && exec /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077"]
+    environment:
+      SPARK_WORKER_CORES: "2"
+      SPARK_WORKER_MEMORY: 2G
+      SPARK_WORKER_WEBUI_PORT: "8081"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./scripts:/opt/project/scripts:ro
+      - pipeline_data:/opt/project/data
+    user: "0:0"
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - etl-network
+
+  data-bootstrap:
+    image: alpine:3.21
+    command: >-
+      sh -c 'mkdir -p /opt/project/data && cp -a /seed/data.csv /opt/project/data/
+      && rm -rf /opt/project/data/raw && cp -a /seed/raw /opt/project/data/
+      && chmod -R a+rwX /opt/project/data'
+    volumes:
+      - ./data:/seed:ro
+      - pipeline_data:/opt/project/data
+    restart: "no"
+    networks:
+      - etl-network
+
+volumes:
+  postgres_data:
+  airflow_logs:
+  pipeline_data:
+
+networks:
+  etl-network:
+    driver: bridge

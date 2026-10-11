@@ -1,0 +1,5 @@
+# Keep the Python Spark client aligned with bitnami/spark:3.5.5 in
+# docker-compose.yml. The provider supplies SparkSubmitOperator.
+apache-airflow-providers-apache-spark==5.2.1
+pyspark==3.5.5
+pytest==8.3.5
