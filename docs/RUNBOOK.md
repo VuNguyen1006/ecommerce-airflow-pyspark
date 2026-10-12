@@ -1,60 +1,61 @@
-# Runbook vận hành Airflow + Spark
+# Airflow + Spark Operations Runbook
 
-Tài liệu dành cho người vận hành local stack. Chỉ thực hiện thao tác có thể ghi/xóa dữ liệu sau khi đã xác định đúng environment, logical date và có backup phù hợp.
+This document is intended for local stack operations. Only perform operations that write or delete data after verifying the target environment, logical date, and having appropriate backups in place.
 
-## Daily checklist
+## Daily Checklist
 
-1. Kiểm tra `docker compose ps`: PostgreSQL, webserver, scheduler, Spark Master/Worker phải ở trạng thái mong đợi; `airflow-init` chỉ là job một lần.
-2. Trong Airflow UI, xem failed/running DAG runs, retries và duration bất thường.
-3. Kiểm tra raw partition trong named volume tại `/opt/project/data/raw/dt=YYYY-MM-DD/transactions.csv` (qua `docker compose exec spark-worker ...`).
-4. Sau run thành công, đối chiếu curated, RFM, anomaly và ba metrics JSON đúng logical date.
-5. Theo dõi dung lượng Docker, PostgreSQL volume, `pipeline_data` và logs.
+1. Verify `docker compose ps`: PostgreSQL, webserver, scheduler, Spark Master, and Spark Workers must be in their expected running states (`airflow-init` and `data-bootstrap` are one-off tasks).
+2. In the Airflow UI, inspect failed/running DAG runs, retries, and anomalous task durations.
+3. Verify daily raw partition inside the named volume at `/opt/project/data/raw/dt=YYYY-MM-DD/transactions.csv` (using `docker compose exec spark-worker-1 ...`).
+4. Following successful execution, reconcile curated, RFM, anomaly outputs, and the three metrics JSON artifacts for the logical date.
+5. Monitor disk utilization for Docker, PostgreSQL volume, `pipeline_data`, and logs.
 
-## Phân loại sự cố
+## Incident Triage
 
-| Sự cố | Dấu hiệu | Hành động đầu tiên |
+| Incident | Symptoms | Initial Action |
 | --- | --- | --- |
-| Không có raw ngày đó | Validation skip | Xác nhận đó là ngày không giao dịch; không tự tạo file rỗng. |
-| Raw file hỏng/rỗng | Validation failed/retry | Kiểm tra producer, kích thước/header; khôi phục raw partition rồi rerun. |
-| Cleaning DQ gate | Spark exit code 2 | Đọc `clean.json` và Spark log; sửa source/rule qua review, không bypass tùy tiện. |
-| RFM/anomaly fail | Spark task failed | Kiểm tra curated partition/schema và log master/worker. |
-| Không parallel | RFM/anomaly nối đuôi | Kiểm tra scheduler executor/parallelism và resource Spark. |
-| UI/scheduler không ổn định | Service restart/unhealthy | Lấy logs trước; không xóa volumes để thử lại. |
+| Missing raw data for date | Validation task skipped | Confirm if the date is a non-trading day (e.g., Saturday); do not manually create empty files. |
+| Corrupt or empty raw file | Validation failed / retry | Verify data source, file size, and header; recover the raw partition then rerun. |
+| Cleaning DQ Gate failure | Spark exit code 2 | Inspect `clean.json` and Spark task logs; review data quality issues before bypassing rules. |
+| RFM or Anomaly failure | Spark task failed | Check curated partition schema and inspect master/worker logs. |
+| Lack of task parallelism | RFM and anomaly run sequentially | Check scheduler executor parallelism and Spark standalone cores allocation (`spark.cores.max`). |
+| Web UI / Scheduler instability | Container unhealthy / restarting | Extract logs first; do not delete volumes to restart blindly. |
 
 ```powershell
 docker compose logs --tail 300 airflow-scheduler
 docker compose logs --tail 300 spark-master
-docker compose logs --tail 300 spark-worker
+docker compose logs --tail 300 spark-worker-1
+docker compose logs --tail 300 spark-worker-2
 ```
 
-## Retry và rerun
+## Retries and Reruns
 
-Retry tự động chỉ dành cho lỗi tạm thời theo cấu hình DAG. Trước khi bấm **Clear** hoặc trigger lại task, xác định nguyên nhân trong task log. Khi input/output đã được sửa, rerun đúng logical date. Jobs overwrite partition ngày đó, nhưng vẫn phải kiểm tra metrics và row counts sau rerun.
+Automated retries are reserved for transient failures per DAG configuration. Before clicking **Clear** or triggering tasks again, determine root causes in the task logs. Once issues are resolved, rerun for the exact logical date (`{{ ds }}`). The jobs overwrite target date partitions dynamically, but always verify output metrics and row counts post-rerun.
 
-Không xóa manual một partition đang được task khác sử dụng. Nếu buộc phải dọn output hỏng, dừng/clear run liên quan, xác định chính xác partition, backup hoặc chuyển nó sang quarantine trước rồi mới rerun.
+Never manually delete a partition currently being processed by another running task. If removing corrupted output is necessary, stop/clear the associated run, locate the partition, backup or quarantine it, then rerun.
 
-## Backfill
+## Backfills
 
-1. Xác nhận đủ raw partitions trong dải ngày và dung lượng đĩa.
-2. Chọn một cửa sổ nhỏ để thử trước, nhất là với anomalies vì nó phụ thuộc curated history trước snapshot day.
-3. Chạy backfill qua Airflow UI/CLI theo cú pháp phiên bản Airflow đang pin.
-4. Giữ `max_active_runs=1` cho dải lịch sử; kiểm tra ngày no-data được skip.
-5. Sau mỗi cửa sổ, kiểm tra partition và metrics trước khi mở rộng dải ngày.
+1. Verify sufficient raw partitions exist across the target date range and verify free disk space.
+2. Select a small date window initially (especially for anomaly detection, which relies on curated history before the snapshot day).
+3. Execute backfills via Airflow UI or CLI according to the pinned version.
+4. Keep `max_active_runs=1` for historical backfills; verify non-trading days are properly skipped.
+5. After each window completes, verify partitions and metrics before expanding the date range.
 
-Ví dụ khái niệm (xác nhận tên DAG/cú pháp theo image đang chạy):
+CLI backfill example:
 
 ```powershell
 docker compose exec airflow-scheduler airflow dags backfill ecommerce_daily_etl `
   --start-date 2011-12-01 --end-date 2011-12-09
 ```
 
-Không chạy đồng thời hai backfill ghi cùng partition.
+Do not execute concurrent backfills targeting overlapping partitions.
 
-## Backup và restore
+## Backup and Restore
 
-### Backup PostgreSQL
+### PostgreSQL Backup
 
-Backup metadata phải nằm ngoài Docker named volume và được lưu theo retention do nhóm chốt. Thực hiện khi biết credential/database name từ `.env`:
+Metadata backups must reside outside Docker named volumes and adhere to team retention policies. Run using credentials from `.env`:
 
 ```powershell
 New-Item -ItemType Directory -Force backups | Out-Null
@@ -62,35 +63,29 @@ docker compose exec -T postgres pg_dump -U <db-user> -Fc <airflow-db> `
   > backups/airflow_metadata_YYYY-MM-DD.dump
 ```
 
-Thay placeholder bằng biến thực tế, không chép password vào history shell. Mã hóa hoặc lưu backup ở vị trí được phê duyệt nếu chứa metadata nhạy cảm.
+Replace placeholders with actual variables; do not enter plaintext passwords into shell history. Encrypt or store backups in approved locations if metadata contains sensitive values.
 
-### Backup dữ liệu
+### Data Backup
 
-`data/` trên host chỉ là source seed, không chứa đầy đủ output runtime. Cần snapshot/backup named volume `pipeline_data`, gồm raw, curated, analytics và audit; ví dụ có thể dùng một container tạm mount volume này để tạo archive ra thư mục `backups/` trên host. Retention raw và curated cần được nhóm xác nhận theo nhu cầu audit/reprocessing; không dùng `git clean` để dọn dữ liệu runtime.
+Host `data/` only contains initial seeds and does not hold full runtime outputs. Snapshot or backup the named volume `pipeline_data` (containing raw, curated, analytics, and audit data). For example, use a temporary container mounting this volume to generate a tar archive in the host `backups/` directory. Establish raw and curated retention schedules based on audit requirements; do not use `git clean` on runtime data.
 
-### Restore drill
+### Restore Drill
 
-Restore chỉ vào stack thay thế hoặc sau khi stack được dừng và có phê duyệt, vì nó ghi đè metadata hiện có. Quy trình tối thiểu:
+Restore drills must target isolated test stacks or occur only after service shutdown with prior approval, as restoring overwrites existing metadata. Minimum workflow:
 
-1. Ghi lại `docker compose ps` và tạo backup hiện tại.
-2. Dừng services Airflow để tránh ghi mới.
-3. Khôi phục dump bằng `pg_restore` đúng database/version.
-4. Khởi động stack, xác nhận UI và metadata expected.
-5. Ghi kết quả drill: ngày, dump, người thực hiện và kết quả.
+1. Record `docker compose ps` state and create a pre-restore backup.
+2. Stop Airflow services to prevent concurrent writes.
+3. Restore the database dump using `pg_restore` matching the database version.
+4. Start the stack, verify web UI, and check metadata consistency.
+5. Log drill results: timestamp, dump identifier, operator, and verification results.
 
-Lệnh restore chính xác sẽ được cập nhật sau khi Compose chốt tên biến database và đã được thử E2E; không chạy lệnh restore mẫu chưa được xác nhận.
+## Retention, Metadata Maintenance, and Upgrades
 
-## Retention, metadata và nâng cấp
+- Monthly: Review failed runs, retry rates, task execution durations, disk usage, and backup restore viability.
+- Only run `airflow db clean` following verified backups and an approved retention window; test first on a staging stack.
+- Pin Airflow, Spark, and provider versions. Upgrade workflow: backup → test image/Compose → test DAG/spark-submit → deploy to main stack → monitor → rollback if required.
+- When updating DAGs or scripts: merge reviewed code, rebuild or restart affected services, verify DAG imports, and run a single logical date test. Never modify source data without backups.
 
-- Hàng tháng: review failed runs, retry rate, task duration, disk/volume usage và backup restore.
-- Chỉ chạy `airflow db clean` sau backup và retention window được phê duyệt; thử trước trên metadata backup/stack thử nghiệm.
-- Pin Airflow, Spark và provider versions. Upgrade: backup → test image/Compose → test DAG/spark-submit → lên stack chính → theo dõi → rollback nếu cần.
-- Khi cập nhật DAG/scripts: merge code đã review, build/restart service cần thiết, kiểm tra DAG import và chạy một logical date test. Không thay đổi source data trong lúc không có backup.
+## Operational Log
 
-## Nhật ký vận hành
-
-Ghi ticket/log cho backfill, clear/rerun bất thường, thay đổi secret/version, backup/restore và cleanup metadata. Mỗi bản ghi cần có thời gian, người thực hiện, environment, logical dates, lý do, lệnh/PR liên quan và kết quả xác nhận.
-
-## Phần cần xác nhận sau E2E
-
-Trước handoff, bổ sung lịch backup, retention (ngày), nơi lưu backup, SLA/alert channel, lệnh restore đã thử, Airflow CLI version và quy trình rollback image.
+Maintain tickets or logs for backfills, unusual manual task clears/reruns, secret/version changes, backups/restores, and metadata cleanup. Each entry must document timestamp, operator, environment, logical dates, rationale, commands/PR references, and verification outcomes.

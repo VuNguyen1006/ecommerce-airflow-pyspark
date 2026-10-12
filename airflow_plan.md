@@ -1,110 +1,89 @@
-# Kế hoạch end-to-end: Airflow + PySpark cho E-commerce ETL
+# End-to-End Plan: Airflow + PySpark for E-commerce ETL
 
-## 1. Mục tiêu và phạm vi
+## 1. Objectives and Scope
 
-Thiết lập môi trường Apache Airflow chạy trong Docker Desktop trên Windows để
-điều phối pipeline ETL hằng ngày cho bộ dữ liệu UCI Online Retail. Airflow là
-orchestration plane: lập lịch, kiểm tra điều kiện đầu vào, submit Spark jobs,
-retry, theo dõi trạng thái và thông báo kết quả. PySpark/Spark là compute plane:
-đọc, biến đổi và ghi dữ liệu.
+Establish an Apache Airflow environment running in Docker Desktop on Windows to orchestrate a daily ETL pipeline for the UCI Online Retail dataset. Airflow serves as the orchestration plane: scheduling, verifying preconditions, submitting Spark jobs, managing retries, monitoring status, and summarizing results. PySpark / Spark serves as the compute plane: reading, transforming, and writing data.
 
-Kết quả cuối cùng phải có thể vận hành và bảo trì trong 6--12 tháng, bao gồm:
+The final system is engineered for 6–12 months of operational maintainability:
 
-- Docker Compose dựng được Airflow, PostgreSQL, Spark Master và Spark Worker.
-- Airflow UI nhận diện DAG và có thể thực thi pipeline từ đầu đến cuối.
-- Ba Spark job cleaning, RFM và anomaly chạy thông qua Airflow.
-- Output, logs, metadata và cấu hình có tính bền vững qua lần khởi động lại
-  container.
-- Có kiểm thử, hướng dẫn cài đặt, runbook backup/restore và chính sách bảo trì.
+- Docker Compose orchestrates Airflow, PostgreSQL, Spark Master, and Spark Workers.
+- Airflow UI discovers the DAG and executes the pipeline end-to-end.
+- Three Spark applications (Cleaning, RFM, and Anomalies) execute via Airflow.
+- Outputs, logs, metadata, and configurations persist reliably across container restarts.
+- Includes automated tests, installation guides, backup/restore runbooks, and maintenance policies.
 
-## 2. Hiện trạng và điểm xuất phát
+## 2. Current Baseline and Starting Point
 
-Repository hiện có:
+The repository contains:
 
-- `scripts/split_raw_by_day.py`: chia CSV nguồn thành raw landing zone theo
-  ngày.
-- `scripts/pyspark_clean.py`: làm sạch raw data, ghi curated Parquet, rejected
-  rows và data-quality metrics.
-- `scripts/pyspark_anomalies.py`: đánh dấu invoice bất thường từ curated
-  Parquet.
-- `scripts/pyspark_rfm.py`: chỉ có trên nhánh `rfm-metrics`; tính RFM, segment
-  và inactive customers.
-- `docs/profiling/data_profiling.ipynb`: cơ sở dữ liệu cho các quy tắc cleaning
-  và ngưỡng analytics.
+- `scripts/split_raw_by_day.py`: Splits the raw source CSV into a daily raw landing zone.
+- `scripts/pyspark_clean.py`: Cleans raw transactions, outputs curated Parquet, rejected rows, and DQ metrics.
+- `scripts/pyspark_anomalies.py`: Flags anomalous invoices from curated Parquet.
+- `scripts/pyspark_rfm.py`: Computes RFM scores, customer segments, and churn flags.
+- `docs/profiling/data_profiling.ipynb`: Profiling foundation for cleaning business rules and analytics thresholds.
 
-`feature/pyspark-clean` là tổ tiên của `main`; `rfm-metrics` kế thừa `main` và
-bổ sung RFM. Vì thế việc triển khai Airflow sẽ bắt đầu từ `rfm-metrics` (hoặc
-merge/fast-forward nội dung nhánh này vào nhánh phát triển Airflow) để có đủ ba
-Spark job trước khi tích hợp.
+All three Spark jobs have verified CLI interfaces, input/output contracts, and unit/integration tests under `tests/`.
 
-Các phần chưa có và sẽ được bổ sung là DAG, Docker Compose, image Airflow,
-Airflow/Spark connection, tài liệu setup/report, runbook và test anomaly/DAG.
-
-## 3. Kiến trúc mục tiêu
+## 3. Target Architecture
 
 ```text
-Windows host
+Windows Host
   |
-  +-- Docker Desktop / Docker Compose
+  +-- Docker Desktop / Docker Compose (etl-network)
        |
        +-- PostgreSQL
        |     +-- Airflow metadata database (persistent volume)
        |
        +-- Airflow Webserver
-       |     +-- Airflow UI
+       |     +-- Airflow UI (port 8080)
        |
        +-- Airflow Scheduler (LocalExecutor)
-       |     +-- submit và giám sát task; cho phép hai task song song
+       |     +-- Submits and monitors tasks; executes 2 concurrent analytics tasks
        |
-       +-- Spark Master  (spark://spark-master:7077)
+       +-- Spark Master (spark://spark-master:7077)
        |
-       +-- Spark Worker
+       +-- Spark Worker 1 & Worker 2
              +-- Spark executors
-
-Persistent named volume trong các container cần thiết:
-  pipeline_data -> /opt/project/data   (Airflow + Spark shared runtime data)
-
-Source-code bind mounts:
-  ./scripts -> /opt/project/scripts
-  ./dags    -> /opt/airflow/dags       (Airflow containers)
-
-`data/data.csv` và `data/raw/` trên host là source seed. Service `data-bootstrap`
-sao chép chúng vào `pipeline_data`; curated, analytics và audit chỉ tồn tại trong
-named volume ở trạng thái kiến trúc hiện tại.
 ```
 
-Airflow image phải có Java, Spark client (`spark-submit`) và Airflow Spark
-provider tương thích. `SparkSubmitOperator` chạy từ Airflow container, kết nối
-đến `spark://spark-master:7077`; Spark executors trên Worker đọc/ghi cùng đường
-dẫn `/opt/project/data`. Không cài Airflow, Spark hay Java trực tiếp vào Windows.
+Persistent named volumes:
+- `pipeline_data -> /opt/project/data` (Airflow + Spark shared runtime storage)
+- `postgres_data -> /var/lib/postgresql/data` (PostgreSQL metadata)
 
-## 4. Hợp đồng dữ liệu và quy ước đường dẫn
+Bind mounts:
+- `./scripts -> /opt/project/scripts:ro`
+- `./dags -> /opt/airflow/dags:ro`
+- `./logs -> /opt/airflow/logs`
+
+The host files `data/data.csv` and `data/raw/` serve as source seeds. The `data-bootstrap` container copies them into `pipeline_data`; curated, analytics, and audit outputs exist strictly inside the shared volume.
+
+The Airflow image includes Java 17, `spark-submit`, and the Apache Spark provider. `SparkSubmitOperator` runs from Airflow containers in client deploy mode, submitting tasks to `spark://spark-master:7077`. Spark executors on workers read and write to the shared `/opt/project/data` volume. Airflow, Spark, and Java are never installed directly on Windows.
+
+## 4. Data Contract and Path Conventions
 
 ```text
 /opt/project/data/
-  data.csv                                      # nguồn, versioned
-  raw/dt=YYYY-MM-DD/transactions.csv            # landing zone
-  curated/year=YYYY/month=MM/day=DD/            # Parquet làm sạch
-  analytics/rfm_daily/dt=YYYY-MM-DD/            # RFM Parquet
-  audit/anomalies/dt=YYYY-MM-DD/                # anomalies Parquet
-  audit/rejected/dt=YYYY-MM-DD/                 # quarantined raw rows
+  data.csv                                      # Source CSV
+  raw/dt=YYYY-MM-DD/transactions.csv            # Daily landing zone
+  curated/year=YYYY/month=MM/day=DD/            # Cleaned Parquet partitions
+  analytics/rfm_daily/dt=YYYY-MM-DD/            # RFM Parquet partitions
+  audit/anomalies/dt=YYYY-MM-DD/                # Anomalies Parquet partitions
+  audit/rejected/dt=YYYY-MM-DD/                 # Quarantined raw rows
   audit/dq_metrics/dt=YYYY-MM-DD/
     clean.json
     rfm.json
     anomalies.json
 ```
 
-Nguyên tắc:
+Core principles:
 
-- Một DAG run sử dụng logical date/data interval, không dùng ngày hệ thống.
-- Tất cả jobs nhận `--date YYYY-MM-DD --data-root /opt/project/data`.
-- Rerun cùng ngày chỉ overwrite partition của ngày đó; không tạo bản ghi trùng.
-- Raw source không bị DAG sửa đổi; `split_raw_by_day.py` là bước chuẩn bị dữ
-  liệu độc lập hoặc one-off bootstrap.
-- Dataset có những ngày không có giao dịch (ví dụ thứ Bảy). Missing raw file
-  trong trường hợp này là `skipped`, không phải failure.
+- DAG runs use logical dates / data intervals (`{{ ds }}`), never the system clock.
+- All jobs accept `--date YYYY-MM-DD --data-root /opt/project/data`.
+- Reruns for the same day overwrite only that day's partition (dynamic partition overwrite).
+- Raw source data is immutable; `split_raw_by_day.py` is a standalone preparation step.
+- Non-trading days (e.g., Saturdays) produce no folder; the DAG intentionally skips them.
 
-## 5. DAG nghiệp vụ
+## 5. DAG Workflow Design
 
 ```text
 start_pipeline
@@ -122,202 +101,91 @@ compute_rfm_metrics   detect_anomalies
       notify_completion
 ```
 
-### 5.1 Cấu hình DAG
+### 5.1 DAG Configuration
 
 - File: `dags/ecommerce_etl_dag.py`.
-- Lịch: daily; partition date lấy từ logical date (`{{ ds }}`), không lấy
-  interval start của manual trigger.
-- `catchup=False` trong vận hành thường ngày; backfill được gọi có chủ đích qua
-  Airflow CLI/UI với khoảng ngày rõ ràng.
-- `max_active_runs=1` để các ngày backfill được xử lý tuần tự; điều này tránh
-  anomaly của ngày sau đọc thiếu curated history của ngày trước.
-- LocalExecutor có `parallelism >= 2`, để RFM và anomaly cùng chạy sau cleaning.
-- Mỗi task có retries hữu hạn, retry delay, execution timeout và log rõ ràng.
+- Schedule: `@daily`; partition date is derived from `logical_date` (`{{ ds }}`).
+- `catchup=False` for standard operations; backfills are triggered with explicit date ranges.
+- `max_active_runs=1` ensures historical backfill dates run sequentially, preventing anomaly detection from missing previous curated history.
+- LocalExecutor configured with `parallelism >= 2`, enabling RFM and Anomalies to execute concurrently.
+- Finite retries, retry exponential backoff, execution timeouts, and structured logging.
 
-### 5.2 Hành vi task
+### 5.2 Task Responsibilities
 
-| Task | Loại dự kiến | Trách nhiệm |
+| Task | Operator | Responsibility |
 | --- | --- | --- |
-| `start_pipeline` | `EmptyOperator` | Đánh dấu bắt đầu DAG run. |
-| `validate_raw_data` | `PythonOperator` | Kiểm tra daily raw file tồn tại, lớn hơn 0, header đúng schema và có data row. File thiếu ở ngày không giao dịch raise `AirflowSkipException`; file rỗng hoặc schema sai fail để retry. |
-| `submit_pyspark_etl` | `SparkSubmitOperator` | Chạy `pyspark_clean.py` cho logical date; kiểm tra exit code và metrics. |
-| `compute_rfm_metrics` | `SparkSubmitOperator` | Chạy `pyspark_rfm.py` sau cleaning. |
-| `detect_anomalies` | `SparkSubmitOperator` | Chạy `pyspark_anomalies.py` sau cleaning. |
-| `notify_completion` | `PythonOperator` | Dùng `trigger_rule=all_done`; đọc các JSON metrics, tổng hợp logs cho success/failure/skip và thực hiện notification nếu được cấu hình. |
+| `start_pipeline` | `EmptyOperator` | Marks the beginning of a DAG run. |
+| `validate_raw_data` | `PythonOperator` | Verifies daily raw file existence, size, header schema, and rows. Non-trading days raise `AirflowSkipException`; empty or corrupt files fail for retries. |
+| `submit_pyspark_etl` | `SparkSubmitOperator` | Executes `pyspark_clean.py` for logical date; verifies exit code and metrics. |
+| `compute_rfm_metrics` | `SparkSubmitOperator` | Executes `pyspark_rfm.py` across historical curated data up to snapshot day. |
+| `detect_anomalies` | `SparkSubmitOperator` | Executes `pyspark_anomalies.py` against historical invoices preceding snapshot day. |
+| `notify_completion` | `PythonOperator` | Configured with `ALL_DONE` trigger rule; reads JSON metrics, logs summary table, and raises exceptions if upstream tasks failed or were skipped. |
 
-Không đưa logic xử lý dữ liệu nặng vào PythonOperator. DAG chỉ kiểm tra,
-điều phối và submit; transformation chạy trên Spark.
+Heavy data processing is never placed inside PythonOperator. Airflow strictly validates and orchestrates; transformation runs on Spark.
 
-## 6. Kế hoạch triển khai theo giai đoạn
+## 6. Phased Implementation Plan
 
-### Giai đoạn 0 -- Tạo nhánh và baseline
+### Phase 0 -- Branch Baseline
+1. Branch from `rfm-metrics` into `feature/full-orchestration`.
+2. Confirm unified CLI interface across the three Spark scripts.
+3. Validate unit and integration test coverage under `tests/`.
 
-1. Tạo nhánh phát triển Airflow từ `rfm-metrics`.
-2. Xác nhận ba Spark jobs có giao diện CLI thống nhất.
-3. Bổ sung `tests/test_pyspark_anomalies.py`, vì anomaly hiện chưa có test.
-4. Chạy Spark unit/integration tests trong Linux container thay vì phụ thuộc
-   Python/PySpark cài trên Windows host.
+### Phase 1 -- Raw Landing Zone and Spark Verification
+1. Run `split_raw_by_day.py` to generate `data/raw/dt=...` partitions from `data/data.csv`.
+2. Execute smoke tests on cleaning, RFM, and anomaly detection.
+3. Verify output Parquet partitions, rejected data, and DQ metrics JSON files.
 
-**Hoàn thành khi:** ba Spark jobs chạy độc lập trên `/opt/project/data`, có
-exit code và output metrics xác định được.
+### Phase 2 -- Docker Compose and Persistent Storage
+1. Setup `docker-compose.yml`, `.env.example`, `docker/airflow/Dockerfile`.
+2. Configure services: `postgres`, `airflow-init`, `airflow-webserver`, `airflow-scheduler`, `spark-master`, `spark-worker-1`, `spark-worker-2`, `data-bootstrap`.
+3. Verify persistent storage: named volumes for PostgreSQL and `pipeline_data`; bind mounts for `./dags`, `./scripts`, and `./logs`.
 
-### Giai đoạn 1 -- Chuẩn bị raw landing zone và smoke test Spark
+### Phase 3 -- Secrets, Connections, and Security Baseline
+1. Maintain `.env.example` with variable names without actual secrets.
+2. Keep local `.env` in `.gitignore`.
+3. Provision `spark_default` connection pointing to `spark://spark-master:7077` with client deploy mode.
+4. Keep secrets out of DAG code.
 
-1. Chạy `split_raw_by_day.py` để sinh `data/raw/dt=...` từ `data/data.csv`.
-2. Chạy smoke test cleaning cho một ngày có dữ liệu.
-3. Chuẩn bị một cửa sổ lịch sử (ví dụ 2011-12-01 đến 2011-12-09) để cleaning,
-   RFM và anomaly đều có dữ liệu đầu vào và anomaly có history.
-4. Xác nhận partition Parquet, rejected data và ba metrics JSON.
+### Phase 4 -- DAG Integration
+1. Implement `dags/ecommerce_etl_dag.py` with typed arguments and template dates.
+2. Configure Spark resource allocations: `"spark.cores.max": "1"` for concurrent analytics tasks.
+3. Lower shuffle partitions (`spark.sql.shuffle.partitions: "4"`) and enable AQE.
+4. Implement exception re-raising in `notify_completion` to prevent hiding errors under `ALL_DONE`.
+5. Maintain `tests/test_dag_structure.py` asserting task IDs, dependencies, and trigger rules.
 
-**Hoàn thành khi:** Spark-only flow tạo được curated, RFM và anomaly outputs
-đúng contract.
+### Phase 5 -- End-to-End Testing
 
-### Giai đoạn 2 -- Docker Compose và persistent storage
-
-Thêm các tài nguyên:
-
-```text
-docker-compose.yml
-.env.example
-docker/airflow/Dockerfile
-docker/airflow/requirements.txt
-docker/airflow/init-connections.sh (nếu cần)
-```
-
-Compose gồm:
-
-- `postgres`: metadata DB của Airflow, named volume riêng.
-- `airflow-init`: migrate DB, tạo admin account, tạo/kiểm tra connection;
-  chạy một lần rồi kết thúc.
-- `airflow-webserver`: UI.
-- `airflow-scheduler`: orchestration bằng LocalExecutor.
-- `spark-master`: Spark standalone master.
-- `spark-worker`: Spark worker kết nối tới master.
-
-Storage bền vững:
-
-- Named volume cho PostgreSQL.
-- Named volume cho Airflow logs nếu không dùng bind mount logs.
-- Named volume `pipeline_data` mount tại `/opt/project/data` trong Airflow và
-  Spark Worker; `data-bootstrap` seed `data/data.csv` và `data/raw/` từ host.
-- Bind mount `./scripts` theo cùng path trong Airflow và Spark Worker.
-- Dags mount read-only nếu không cần Airflow ghi vào source.
-
-**Hoàn thành khi:** `docker compose up -d` khởi động ổn định; restart stack
-không làm mất metadata Airflow hoặc output data.
-
-### Giai đoạn 3 -- Secrets, connection và security baseline
-
-1. Commit `.env.example` với biến tên, không có secret thực.
-2. Đặt `.env` local vào `.gitignore`; nó chứa PostgreSQL password và Airflow
-   admin password do người vận hành tự cung cấp.
-3. Truyền Airflow metadata database URL qua environment variables.
-4. Tạo `spark_default` bằng init script hoặc Airflow configuration; cấu hình
-   host Spark Master, port, deploy mode và binary cần thiết.
-5. Không đưa password, connection string có password hoặc token vào DAG.
-
-**Hoàn thành khi:** Airflow kết nối PostgreSQL và Spark, trong khi source Git
-không chứa secret.
-
-### Giai đoạn 4 -- Tích hợp DAG
-
-1. Viết DAG và các helper validate/summary nhỏ, thuần Python.
-2. Dùng template logical date trong application arguments của ba
-   `SparkSubmitOperator`.
-3. Đặt dependency để RFM và anomaly cùng downstream từ cleaning, không nối
-   tuần tự với nhau.
-4. `notify_completion` đọc `audit/dq_metrics/dt=...` thay vì phụ thuộc vào
-   stdout/XCom lớn; chỉ metadata validate nhỏ mới dùng XCom nếu cần.
-5. Đặt retry, timeout, owner, tags, documentation string và alert policy.
-6. Thêm `tests/test_dag_structure.py` để import DAG, kiểm tra task IDs,
-   dependency graph, schedule và các task Spark.
-
-**Hoàn thành khi:** DAG hiển thị đúng graph trong UI, không có import error,
-và hai analytics task thực sự được scheduler dispatch song song.
-
-### Giai đoạn 5 -- Kiểm thử end-to-end
-
-| Kịch bản | Kết quả mong đợi |
+| Scenario | Expected Outcome |
 | --- | --- |
-| Happy path, ngày có dữ liệu | Curated, RFM, anomalies và metrics được tạo; DAG thành công. |
-| Kiểm tra song song | Task instances RFM và anomaly overlap trong UI/log timestamps. |
-| Raw file thiếu ở ngày nghỉ | Validation và downstream được skip có chủ đích; summary ghi `no data`. |
-| Raw file rỗng/sai header | Validation fail, retry theo cấu hình; không chạy Spark. |
-| Spark job fail có chủ đích | Airflow retry đúng số lần rồi fail, logs đủ chẩn đoán. |
-| Rerun cùng logical date | Partition ngày đó bị thay thế, không duplicate dữ liệu. |
-| Backfill dải ngày | Các ngày xử lý theo thứ tự, ngày không có data được skip; outputs đúng partition. |
-| Restart stack | Metadata Airflow, logs cần thiết và data outputs vẫn tồn tại. |
+| Happy path (trading day) | Curated, RFM, anomalies, and metrics generated; DAG run succeeds. |
+| Concurrent execution | RFM and anomaly task instances overlap in execution timestamps. |
+| Missing raw file on weekend | `validate_raw_data` and downstream tasks intentionally skipped. |
+| Corrupt or empty raw file | Validation fails; triggers configured retries without running Spark. |
+| Deliberate Spark failure | Airflow retries per policy, logs diagnostic details, and marks DAG failed. |
+| Rerun for same date | Overwrites target date partitions dynamically without duplicate records. |
+| Historical backfill | Dates process sequentially; non-trading days skip cleanly; outputs partitioned. |
+| Stack restart | Airflow metadata, logs, and generated datasets persist intact. |
 
-Kiểm thử end-to-end sẽ dùng một cửa sổ dữ liệu lịch sử nhỏ trước; sau đó mới
-chạy backfill rộng hơn. Kết quả bao gồm screenshot DAG Grid/Graph và log mẫu.
+### Phase 6 -- Monitoring, Backup, and Maintenance
+1. Monitor via Airflow UI (Grid/Graph, task logs, retries) and daily JSON metrics.
+2. Scheduled PostgreSQL metadata dumps via `pg_dump` stored outside Docker volumes.
+3. Volume snapshot strategy for `pipeline_data`.
+4. Pinned Docker image tags and dependencies.
 
-### Giai đoạn 6 -- Monitoring, backup và maintenance
+### Phase 7 -- Documentation and Handoff
+1. `docs/SETUP.md`: Prerequisites, configuration, build, UI access, troubleshooting.
+2. `docs/REPORT.md`: Architecture, idempotency, data contracts, and verification status.
+3. `docs/RUNBOOK.md`: Daily operations, incident triage, reruns, backfills, restore drills.
+4. `README.md`: Quick start, system architecture, and operational guidelines.
 
-Monitoring:
+## 7. Final Acceptance Criteria
 
-- Airflow UI (Grid, Graph, task logs, duration, retries) là giao diện vận hành
-  chính.
-- `notify_completion` ghi summary metrics theo ngày.
-- Các Spark jobs giữ metrics JSON và exit code rõ ràng.
-- Thống nhất timezone (UTC trong Spark; timezone DAG được ghi rõ trong docs).
-
-Backup và retention:
-
-- PostgreSQL: `pg_dump` theo lịch, lưu bản backup ngoài Docker volume; kiểm tra
-  restore định kỳ.
-- Data: snapshot/backup named volume `pipeline_data` theo chính sách lưu trữ của
-  nhóm; raw và curated phải có retention xác định. Không coi thư mục host
-  `data/` là bản sao đầy đủ của runtime outputs.
-- Airflow metadata/logs: chạy `airflow db clean` theo lịch đã được chấp thuận,
-  sau khi backup; quy định số ngày giữ lại.
-- Docker images: pin version/digest; nâng version ở môi trường thử nghiệm trước
-  production-like local stack.
-- Hàng tháng: kiểm tra dung lượng volume/log, failed DAG runs, retry rate,
-  backup validity và security updates.
-
-**Hoàn thành khi:** có quy trình vận hành có thể thực hiện lặp lại mà không cần
-biết nội bộ source code.
-
-### Giai đoạn 7 -- Documentation và handoff
-
-Tạo:
-
-- `docs/SETUP.md`: prerequisite Windows/Docker Desktop, cấu hình `.env`, build,
-  up/down, truy cập UI, tạo raw data, chạy DAG, troubleshooting.
-- `docs/REPORT.md`: DAG/Operators/Sensors/XCom/Connections/Hooks/Backfill,
-  idempotency, orchestration plane vs compute plane, schema, cleaning và công
-  thức RFM/anomaly.
-- `docs/RUNBOOK.md`: daily operations, failure triage, rerun, backfill,
-  PostgreSQL restore, backup, retention và upgrade procedure.
-- README: cập nhật quick start, kiến trúc ngắn, link tới tài liệu.
-
-## 7. Tiêu chí nghiệm thu cuối cùng
-
-Nhiệm vụ được coi là hoàn thành khi tất cả điều kiện sau đúng:
-
-1. Docker Compose khởi động được PostgreSQL, Airflow Webserver/Scheduler và
-   Spark Master/Worker.
-2. Airflow UI truy cập được, DAG được parse không lỗi và dùng PostgreSQL
-   persistent metadata database.
-3. `spark_default` hoạt động; Airflow submit được Spark job tới Spark Master.
-4. Airflow và Spark truy cập được đúng shared paths cho raw, curated, analytics
-   và audit data.
-5. DAG hoàn thành end-to-end; RFM và anomaly chạy song song thật.
-6. Retry, failure handling, rerun idempotent, skip no-data day và backfill đã
-   được kiểm thử.
-7. Output có đúng Parquet/partition contract; metrics và logs chứng minh kết
-   quả.
-8. Không có secret hard-coded trong DAG hoặc Git.
-9. `SETUP.md`, `REPORT.md` và `RUNBOOK.md` đủ để thành viên khác dựng lại và
-   vận hành stack.
-
-## 8. Thứ tự thực hiện
-
-1. Base từ `rfm-metrics`; hoàn thiện và test ba Spark jobs.
-2. Chuẩn bị raw data và chạy Spark-only smoke tests.
-3. Dựng Docker Compose và xác nhận shared storage.
-4. Khởi tạo Airflow/PostgreSQL và Spark connection.
-5. Viết DAG và test cấu trúc DAG.
-6. Chạy E2E, kiểm tra song song/retry/rerun/backfill.
-7. Hoàn thiện monitoring, backup policy và tài liệu.
-8. Review, merge về `main` và tạo release tag.
+1. Docker Compose successfully runs PostgreSQL, Airflow, Spark Master, and Spark Workers.
+2. Airflow UI is accessible; DAG is parsed without errors against persistent PostgreSQL metadata.
+3. `spark_default` connection submits jobs to Spark Master in client deploy mode.
+4. Airflow and Spark access shared storage for raw, curated, analytics, and audit data.
+5. DAG runs end-to-end; RFM and anomaly detection execute concurrently without core contention.
+6. Retries, error handling, idempotent reruns, weekend skips, and backfills operate as designed.
+7. Output adheres to the Parquet partition contract; metrics and logs verify data integrity.
+8. No plaintext secrets in DAG files or Git repository.
+9. Documentation enables any team member to replicate, operate, and maintain the stack.

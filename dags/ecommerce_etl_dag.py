@@ -86,8 +86,18 @@ def validate_raw_data(**context):
             f"{len(RAW_HEADER)}: {raw_file}"
         )
 
-    result = {"status": "READY", "date": day, "path": str(raw_file)}
-    log.info("Raw validation succeeded: %s", result)
+    file_size_bytes = raw_file.stat().st_size
+    result = {
+        "status": "READY",
+        "date": day,
+        "filename": raw_file.name,
+        "path": str(raw_file),
+        "size_bytes": file_size_bytes,
+    }
+    log.info(
+        "Raw validation succeeded | date=%s | file=%s | size_bytes=%d | path=%s",
+        day, raw_file.name, file_size_bytes, raw_file
+    )
     return result
 
 
@@ -111,15 +121,79 @@ def notify_completion(**context):
         for task_instance in dag_run.get_task_instances()
         if task_instance.task_id != "notify_completion"
     }
-    summary = {
-        "date": day,
-        "task_states": task_states,
-        "clean": _read_metrics(day, "clean.json"),
-        "rfm": _read_metrics(day, "rfm.json"),
-        "anomalies": _read_metrics(day, "anomalies.json"),
-    }
-    log.info("E-commerce ETL run summary: %s", json.dumps(summary, sort_keys=True))
-    return summary
+
+    try:
+        clean_metrics = _read_metrics(day, "clean.json")
+        rfm_metrics = _read_metrics(day, "rfm.json")
+        anomalies_metrics = _read_metrics(day, "anomalies.json")
+
+        summary = {
+            "date": day,
+            "task_states": task_states,
+            "clean": clean_metrics,
+            "rfm": rfm_metrics,
+            "anomalies": anomalies_metrics,
+        }
+
+        # Log bảng tóm tắt chi tiết từ 3 file JSON để chụp màn hình nghiệm thu
+        log.info("======================================================================")
+        log.info("PIPELINE EXECUTION SUMMARY FOR %s", day)
+        log.info("  Task States: %s", task_states)
+        if clean_metrics.get("status") == "SUCCESS":
+            log.info(
+                "  [1] CLEAN: rows_read=%s, rows_clean=%s, rows_rejected=%s, format_errors=%s",
+                clean_metrics.get("rows_read"), clean_metrics.get("rows_clean"),
+                clean_metrics.get("rows_rejected"), clean_metrics.get("format_errors"),
+            )
+        else:
+            log.info("  [1] CLEAN: %s", clean_metrics)
+
+        if rfm_metrics.get("status") == "SUCCESS":
+            log.info(
+                "  [2] RFM: customers=%s, high_value=%s, inactive=%s",
+                rfm_metrics.get("customers"), rfm_metrics.get("high_value_customers"),
+                rfm_metrics.get("inactive_customers"),
+            )
+        else:
+            log.info("  [2] RFM: %s", rfm_metrics)
+
+        if anomalies_metrics.get("status") == "SUCCESS":
+            log.info(
+                "  [3] ANOMALIES: invoices=%s, anomalies=%s, statistical_flags=%s, fixed_flags=%s",
+                anomalies_metrics.get("invoices_evaluated"), anomalies_metrics.get("anomalies"),
+                anomalies_metrics.get("above_statistical_count"), anomalies_metrics.get("above_fixed_count"),
+            )
+        else:
+            log.info("  [3] ANOMALIES: %s", anomalies_metrics)
+        log.info("======================================================================")
+        log.info("E-commerce ETL run summary JSON: %s", json.dumps(summary, sort_keys=True))
+
+        # 1. Phát hiện các task upstream bị lỗi: không che giấu lỗi mà kích hoạt fail
+        failed_tasks = [
+            task_id for task_id, state in task_states.items()
+            if state in ("failed", "upstream_failed")
+        ]
+        if failed_tasks:
+            raise AirflowException(
+                f"Pipeline failed for {day}. Upstream failed tasks: {failed_tasks}"
+            )
+
+        # 2. Xử lý trường hợp ngày không có data (validate_raw_data skipped)
+        if task_states.get("validate_raw_data") == "skipped":
+            raise AirflowSkipException(
+                f"Pipeline skipped for {day}: No raw data transactions found."
+            )
+
+        return summary
+    except AirflowSkipException as skip_exc:
+        log.warning("Notify completion detected skip: %s", skip_exc)
+        raise
+    except AirflowException as fail_exc:
+        log.error("Notify completion detected pipeline failure: %s", fail_exc)
+        raise
+    except Exception as exc:
+        log.error("Unexpected error in notify_completion for %s: %s", day, exc)
+        raise AirflowException(f"Error executing notify_completion: {exc}") from exc
 
 
 default_args = {
@@ -154,6 +228,13 @@ with DAG(
         task_id="submit_pyspark_etl",
         conn_id="spark_default",
         application=os.path.join(SCRIPTS_ROOT, "pyspark_clean.py"),
+        conf={
+            "spark.cores.max": "2",
+            "spark.executor.cores": "1",
+            "spark.executor.memory": "512m",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "true",
+        },
         application_args=[
             "--date",
             "{{ ds }}",
@@ -168,6 +249,13 @@ with DAG(
         task_id="compute_rfm_metrics",
         conn_id="spark_default",
         application=os.path.join(SCRIPTS_ROOT, "pyspark_rfm.py"),
+        conf={
+            "spark.cores.max": "1",
+            "spark.executor.cores": "1",
+            "spark.executor.memory": "512m",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "true",
+        },
         application_args=[
             "--date",
             "{{ ds }}",
@@ -182,6 +270,13 @@ with DAG(
         task_id="detect_anomalies",
         conn_id="spark_default",
         application=os.path.join(SCRIPTS_ROOT, "pyspark_anomalies.py"),
+        conf={
+            "spark.cores.max": "1",
+            "spark.executor.cores": "1",
+            "spark.executor.memory": "512m",
+            "spark.sql.shuffle.partitions": "4",
+            "spark.sql.adaptive.enabled": "true",
+        },
         application_args=[
             "--date",
             "{{ ds }}",

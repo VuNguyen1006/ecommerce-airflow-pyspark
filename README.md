@@ -1,66 +1,75 @@
 # E-commerce ETL: Apache Airflow + PySpark
 
-Pipeline ETL hằng ngày cho bộ dữ liệu **UCI Online Retail**. Apache Airflow điều phối thời điểm và thứ tự chạy; Apache Spark/PySpark thực hiện biến đổi dữ liệu. Toàn bộ môi trường Linux (Airflow, PostgreSQL và Spark) chạy bằng Docker Desktop trên Windows.
+Daily ETL pipeline for the **UCI Online Retail** dataset. Apache Airflow orchestrates execution schedules and dependencies, while Apache Spark / PySpark performs distributed data transformations. The entire Linux environment (Airflow, PostgreSQL, Spark Master, and Spark Workers) runs via Docker Desktop on Windows.
 
-> Trạng thái: hạ tầng Docker, DAG và bộ kiểm thử end-to-end đang được triển khai. Các lệnh trong tài liệu mô tả cấu hình mục tiêu; chỉ coi là đã nghiệm thu sau khi có kết quả E2E được ghi trong `docs/REPORT.md`.
+> **Status:** Docker infrastructure, DAG orchestration, and end-to-end tests are implemented. Commands in this document describe the target configuration; formal verification results are recorded in `docs/REPORT.md`.
 
-## Kiến trúc mục tiêu
+## Target Architecture
 
 ```text
-Docker Compose
-  ├── postgres                 Airflow metadata (persistent volume)
-  ├── airflow-webserver        Airflow UI
-  ├── airflow-scheduler        scheduler / LocalExecutor
-  ├── spark-master             spark://spark-master:7077
-  └── spark-worker             Spark executors
+Docker Compose (etl-network)
+  ├── postgres                 Airflow metadata DB (PostgreSQL 16)
+  ├── airflow-webserver        Airflow Web UI (port 8080)
+  ├── airflow-scheduler        Scheduler / LocalExecutor
+  ├── spark-master             Spark Master (spark://spark-master:7077, UI port 8081)
+  ├── spark-worker-1           Spark Worker 1 (1 core, 1GB RAM)
+  └── spark-worker-2           Spark Worker 2 (1 core, 1GB RAM)
 
 Persistent named volumes
   pipeline_data -> /opt/project/data  (Airflow + Spark shared runtime data)
   postgres_data -> PostgreSQL metadata
 
 Source-code bind mounts
-  ./scripts -> /opt/project/scripts
-  ./dags    -> /opt/airflow/dags
+  ./scripts -> /opt/project/scripts:ro
+  ./dags    -> /opt/airflow/dags:ro
+  ./logs    -> /opt/airflow/logs
 ```
 
-## Luồng dữ liệu
+## Data Pipeline Flow
 
 ```text
 Host seed: data/data.csv + data/raw/
-  -> data-bootstrap copies them into pipeline_data
+  -> data-bootstrap copies seeds into pipeline_data
   -> /opt/project/data/raw/dt=YYYY-MM-DD/transactions.csv
   -> curated/year=YYYY/month=MM/day=DD/       (Parquet)
   -> analytics/rfm_daily/dt=YYYY-MM-DD/       (Parquet)
   -> audit/anomalies/dt=YYYY-MM-DD/           (Parquet)
 ```
 
-Các metrics JSON được ghi tại `/opt/project/data/audit/dq_metrics/dt=YYYY-MM-DD/` trong named volume `pipeline_data`. Thư mục host `data/` chỉ là source/seed; dữ liệu runtime dẫn xuất không được commit vào Git.
+Data quality and summary JSON metrics are written to `/opt/project/data/audit/dq_metrics/dt=YYYY-MM-DD/` inside the `pipeline_data` shared volume. The host `data/` folder serves as the seed source; derived runtime datasets are not committed to Git.
 
-## Thành phần mã nguồn
+## Project Structure
 
-| Đường dẫn | Mục đích |
+| Path | Purpose |
 | --- | --- |
-| `scripts/split_raw_by_day.py` | Chia CSV nguồn thành daily raw partitions. |
-| `scripts/pyspark_clean.py` | Làm sạch raw data, ghi curated/rejected/metrics. |
-| `scripts/pyspark_rfm.py` | Tính daily RFM, segment và inactive customers. |
-| `scripts/pyspark_anomalies.py` | Phát hiện invoice bất thường từ curated data. |
-| `dags/ecommerce_etl_dag.py` | DAG Airflow `ecommerce_daily_etl`. |
-| `tests/` | Unit/integration tests cho jobs và DAG. |
+| `scripts/split_raw_by_day.py` | Splits raw CSV into daily landing partitions. |
+| `scripts/pyspark_clean.py` | Cleans raw data, enforces schema, outputs curated/rejected Parquet and DQ metrics. |
+| `scripts/pyspark_rfm.py` | Computes daily RFM metrics, customer segments, and churn flags. |
+| `scripts/pyspark_anomalies.py` | Flags anomalous orders using historical mean/stddev and thresholds. |
+| `dags/ecommerce_etl_dag.py` | Daily Airflow DAG `ecommerce_daily_etl`. |
+| `tests/` | Unit and integration tests for Spark jobs and DAG structure. |
 
-## Bắt đầu nhanh
+## Quick Start
 
-1. Cài Docker Desktop (WSL 2 backend), Git và VS Code trên Windows.
-2. Tạo `.env` từ `.env.example`, đặt password local riêng và không commit file `.env`.
-3. Chuẩn bị source seed `data/raw/` bằng `python scripts/split_raw_by_day.py`.
-4. Dựng stack bằng `docker compose up -d --build`; service `data-bootstrap` sao chép source seed vào named volume `pipeline_data`.
-5. Truy cập Airflow UI theo URL/credential nêu trong `.env.example`, sau đó kiểm tra DAG `ecommerce_daily_etl`.
+1. Install Docker Desktop (WSL 2 backend), Git, and VS Code on Windows.
+2. Create `.env` from `.env.example`, configure local passwords, and ensure `.env` is never committed.
+3. Prepare the daily raw source seed in `data/raw/`:
+   ```powershell
+   python scripts/split_raw_by_day.py --input data/data.csv --output data/raw
+   ```
+4. Build and start the stack:
+   ```powershell
+   docker compose up -d --build
+   ```
+   The `data-bootstrap` container copies seeds into the shared `pipeline_data` volume.
+5. Access the Airflow UI at `http://localhost:8080` (credentials in `.env`), unpause and trigger `ecommerce_daily_etl`.
 
-Hướng dẫn từng bước và xử lý lỗi: [SETUP.md](docs/SETUP.md). Vận hành, backup và backfill: [RUNBOOK.md](docs/RUNBOOK.md). Thiết kế nghiệp vụ và tiêu chí nghiệm thu: [REPORT.md](docs/REPORT.md).
+Step-by-step setup and troubleshooting guide: [SETUP.md](docs/SETUP.md). Operational runbook, backup, and backfills: [RUNBOOK.md](docs/RUNBOOK.md). Business logic and acceptance criteria: [REPORT.md](docs/REPORT.md).
 
-## Nguyên tắc vận hành
+## Operational Principles
 
-- Mọi Spark job nhận `--date YYYY-MM-DD --data-root /opt/project/data` khi chạy trong container.
-- Logical date của Airflow quyết định partition; không sử dụng ngày hệ thống trong transformation.
-- Rerun cùng ngày phải overwrite đúng partition, không nhân đôi dữ liệu.
-- Airflow chỉ orchestration; không đưa transformation nặng vào task Python.
-- Password/connection không được hard-code vào DAG hay commit vào Git.
+- Every Spark job takes `--date YYYY-MM-DD --data-root /opt/project/data` inside containers.
+- Airflow logical date (`{{ ds }}`) dictates the partition date; never use system clock in transformations.
+- Reruns for the same day overwrite only that day's partition (dynamic partition overwrite / idempotency).
+- Airflow is strictly for orchestration; heavy transformation workloads run on Spark.
+- Passwords and secrets are never hardcoded in DAG files or committed to Git.

@@ -35,7 +35,7 @@ x-airflow-common: &airflow-common
     - ./scripts:/opt/project/scripts:ro
     - ./tests:/opt/project/tests:ro
     - pipeline_data:/opt/project/data
-    - airflow_logs:/opt/airflow/logs
+    - ./logs:/opt/airflow/logs
   networks:
     - etl-network
 
@@ -75,7 +75,7 @@ services:
       - ./docker/airflow/init-airflow.sh:/opt/airflow/init/init-airflow.sh:ro
       - ./scripts:/opt/project/scripts:ro
       - pipeline_data:/opt/project/data
-      - airflow_logs:/opt/airflow/logs
+      - ./logs:/opt/airflow/logs
     depends_on:
       postgres:
         condition: service_healthy
@@ -146,13 +146,35 @@ services:
     networks:
       - etl-network
 
-  spark-worker:
+  spark-worker-1:
     image: apache/spark:3.5.5-java17-python3
+    container_name: spark-worker-1
     command:
-      ["sh", "-c", "umask 000 && exec /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077"]
+      ["sh", "-c", "umask 000 && exec /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081"]
     environment:
-      SPARK_WORKER_CORES: "2"
-      SPARK_WORKER_MEMORY: 2G
+      SPARK_WORKER_CORES: "1"
+      SPARK_WORKER_MEMORY: 1G
+      SPARK_WORKER_WEBUI_PORT: "8081"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./scripts:/opt/project/scripts:ro
+      - pipeline_data:/opt/project/data
+    user: "0:0"
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - etl-network
+
+  spark-worker-2:
+    image: apache/spark:3.5.5-java17-python3
+    container_name: spark-worker-2
+    command:
+      ["sh", "-c", "umask 000 && exec /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081"]
+    environment:
+      SPARK_WORKER_CORES: "1"
+      SPARK_WORKER_MEMORY: 1G
       SPARK_WORKER_WEBUI_PORT: "8081"
       TZ: ${TZ:-UTC}
     volumes:
@@ -181,7 +203,6 @@ services:
 
 volumes:
   postgres_data:
-  airflow_logs:
   pipeline_data:
 
 networks:

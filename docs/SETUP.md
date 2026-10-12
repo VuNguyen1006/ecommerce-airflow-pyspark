@@ -1,14 +1,14 @@
-# Cài đặt môi trường Airflow + Spark
+# Airflow + Spark Environment Setup
 
-Tài liệu này hướng dẫn dựng môi trường phát triển trên Windows bằng Docker Desktop. Không cần cài Airflow, Spark hoặc Java trực tiếp lên Windows.
+This document guides the setup of the development environment on Windows using Docker Desktop. There is no need to install Airflow, Spark, or Java directly on Windows.
 
-> Đây là hướng dẫn cho cấu hình mục tiêu. Sau kiểm thử E2E, cần cập nhật mục **Xác nhận E2E** bằng phiên bản image, URL và kết quả chạy thực tế.
+> **Target Configuration:** Following end-to-end testing, update the **E2E Verification** section with actual image tags, URLs, and runtime verification logs.
 
-## Điều kiện trước
+## Prerequisites
 
-- Windows 10/11 64-bit, Docker Desktop chạy với WSL 2 backend; Git và VS Code.
-- Khuyến nghị 4 CPU, 8 GB RAM khả dụng cho Docker và vài GB đĩa trống.
-- Repository có `data/data.csv` (UCI Online Retail). Nếu clone không kèm file này, hãy lấy đúng dataset đã được nhóm phê duyệt.
+- Windows 10/11 64-bit, Docker Desktop with WSL 2 backend; Git and VS Code.
+- Recommended resources: 4 CPUs, 8 GB RAM allocated to Docker, and several GB of free disk space.
+- The repository must contain `data/data.csv` (UCI Online Retail dataset).
 
 ```powershell
 docker version
@@ -16,44 +16,41 @@ docker compose version
 git status
 ```
 
-## Cấu hình secrets
+## Secrets Configuration
 
-Tại root repository, tạo file local:
+At the repository root, create the local configuration:
 
 ```powershell
 Copy-Item .env.example .env
 git check-ignore .env
 ```
 
-Thay mọi giá trị mẫu trong `.env` bằng password đủ mạnh. `.env` không được commit, gửi qua chat, hay chép vào DAG. `.env.example` là nguồn chuẩn về tên biến credential PostgreSQL/Airflow và port UI.
+Replace all template placeholder values in `.env` with strong passwords and keys. `.env` must never be committed to Git. `.env.example` defines the canonical variable names for PostgreSQL, Airflow, and Web UI ports.
 
-## Chuẩn bị daily raw partitions
+## Prepare Daily Raw Partitions
 
-Airflow đọc raw partition theo logical date từ named volume `pipeline_data`:
+Airflow reads raw partitions by logical date from the shared named volume `pipeline_data`:
 
 ```text
 /opt/project/data/raw/dt=YYYY-MM-DD/transactions.csv
 ```
 
-Trên host, tạo source seed từ CSV nguồn một lần:
+On the host machine, split the source CSV once:
 
 ```powershell
 python scripts/split_raw_by_day.py --input data/data.csv --output data/raw
 ```
 
-Hoặc tạo một cửa sổ test nhỏ:
+Or prepare a smaller test window:
 
 ```powershell
 python scripts/split_raw_by_day.py --input data/data.csv --output data/raw `
   --start-date 2011-12-01 --end-date 2011-12-09
 ```
 
-Script chỉ copy raw data và ghi manifest; không cleaning. Khi Compose khởi động,
-`data-bootstrap` sao chép `data/data.csv` và `data/raw/` từ host vào named volume
-`pipeline_data`, nơi Airflow và Spark thực sự đọc/ghi. Ngày không giao dịch không
-có folder `dt=...`; DAG cần skip theo policy, thay vì tạo file rỗng.
+This script only partitions raw data and writes `_manifest.json`; no cleaning is performed. When Docker Compose starts, `data-bootstrap` copies `data/data.csv` and `data/raw/` from the host into the shared named volume `pipeline_data`, where Airflow and Spark read and write. Days without transactions (e.g., Saturdays) have no folder; the DAG intentionally skips these days per project policy.
 
-## Khởi động stack
+## Launching the Stack
 
 ```powershell
 docker compose config
@@ -62,70 +59,71 @@ docker compose ps
 docker compose logs -f airflow-init
 ```
 
-Các services mục tiêu: `postgres`, `airflow-init`, `airflow-webserver`, `airflow-scheduler`, `spark-master`, `spark-worker`, `data-bootstrap`. `airflow-init` và `data-bootstrap` là job một lần; trạng thái hoàn tất của chúng không cần duy trì `Up`.
+Target services: `postgres`, `airflow-init`, `airflow-webserver`, `airflow-scheduler`, `spark-master`, `spark-worker-1`, `spark-worker-2`, and `data-bootstrap`. `airflow-init` and `data-bootstrap` are one-off setup jobs whose status completes with code 0 (`Exited (0)`).
 
-Airflow UI mặc định là `http://localhost:8080`; port và tài khoản thực tế lấy từ `.env.example`/`.env`. Khi khởi động không thành công, xem log scheduler và Spark:
+Airflow UI is exposed at `http://localhost:8080` (credentials in `.env`). If any service fails to start, inspect the logs:
 
 ```powershell
 docker compose logs --tail 300 airflow-scheduler
 docker compose logs --tail 300 spark-master
-docker compose logs --tail 300 spark-worker
+docker compose logs --tail 300 spark-worker-1
+docker compose logs --tail 300 spark-worker-2
 ```
 
-## Kiểm tra kết nối và shared storage
+## Verifying Connections and Shared Storage
 
-Sau bootstrap, xác minh `spark_default` và named volume dùng chung:
+After bootstrap, verify `spark_default` connection and the shared volume:
 
 ```powershell
 docker compose exec airflow-scheduler airflow connections get spark_default
-docker compose exec spark-worker sh -lc "ls -la /opt/project/data"
+docker compose exec spark-worker-1 sh -lc "ls -la /opt/project/data"
 docker compose exec airflow-scheduler sh -lc "ls -la /opt/project/scripts"
 ```
 
-`spark_default` phải trỏ đến `spark://spark-master:7077`. Airflow driver và Spark worker phải cùng thấy `/opt/project/data` từ volume `pipeline_data`; không truyền đường dẫn host như `D:\...` vào Spark job.
+`spark_default` must point to `spark://spark-master:7077`. Both Airflow drivers and Spark workers must see `/opt/project/data` from `pipeline_data`. Never pass Windows host paths (such as `D:\...`) to Spark jobs.
 
-## Chạy DAG
+## Running the DAG
 
-Khi DAG `ecommerce_daily_etl` xuất hiện trong UI:
+When `ecommerce_daily_etl` appears in the Airflow UI:
 
-1. Kiểm tra không có import error.
-2. Trigger một logical date trùng raw partition có dữ liệu.
-3. Theo dõi `validate_raw_data` rồi `submit_pyspark_etl`.
-4. Sau cleaning, xác nhận `compute_rfm_metrics` và `detect_anomalies` overlap thời gian trong Grid/Graph view.
-5. Kiểm tra output/metrics theo đúng logical date:
+1. Verify there are no DAG import errors.
+2. Trigger a logical date matching an existing raw partition (e.g., `2011-12-09`).
+3. Monitor `validate_raw_data` followed by `submit_pyspark_etl`.
+4. Confirm `compute_rfm_metrics` and `detect_anomalies` execute concurrently in Grid and Graph views.
+5. Verify output files and metrics:
 
 ```powershell
-docker compose exec spark-worker sh -lc "find /opt/project/data/curated -maxdepth 4 -type f 2>/dev/null"
-docker compose exec spark-worker sh -lc "find /opt/project/data/analytics/rfm_daily -maxdepth 4 -type f 2>/dev/null"
-docker compose exec spark-worker sh -lc "find /opt/project/data/audit/anomalies -maxdepth 4 -type f 2>/dev/null"
-docker compose exec spark-worker sh -lc "find /opt/project/data/audit/dq_metrics -maxdepth 4 -type f 2>/dev/null"
+docker compose exec spark-worker-1 sh -lc "find /opt/project/data/curated -maxdepth 4 -type f 2>/dev/null"
+docker compose exec spark-worker-1 sh -lc "find /opt/project/data/analytics/rfm_daily -maxdepth 4 -type f 2>/dev/null"
+docker compose exec spark-worker-1 sh -lc "find /opt/project/data/audit/anomalies -maxdepth 4 -type f 2>/dev/null"
+docker compose exec spark-worker-1 sh -lc "find /opt/project/data/audit/dq_metrics -maxdepth 4 -type f 2>/dev/null"
 ```
 
-## Quản trị thường dùng
+## Common Administration Commands
 
 ```powershell
-# Dừng services, giữ named volumes (PostgreSQL và pipeline_data)
+# Stop services while preserving named volumes (PostgreSQL and pipeline_data)
 docker compose down
 
-# Khởi động lại stack
+# Restart the stack
 docker compose up -d
 
-# Xem trạng thái services
+# Check service status
 docker compose ps
 ```
 
-Không dùng `docker compose down -v` để xử lý lỗi thông thường: lệnh đó xóa PostgreSQL metadata volume. Cần backup/approval trước nếu chủ đích reset.
+Do not use `docker compose down -v` during standard operations, as it deletes PostgreSQL metadata and `pipeline_data` volumes.
 
 ## Troubleshooting
 
-| Hiện tượng | Kiểm tra trước | Hướng xử lý |
+| Issue | Verification | Resolution |
 | --- | --- | --- |
-| UI không mở được | `docker compose ps`, log init/webserver | Chờ init hoặc kiểm tra port/config `.env`. |
-| DAG không xuất hiện | Airflow import errors, mount `dags/` | Sửa import/dependency, không copy tay file vào container. |
-| Spark không submit | `spark_default`, logs master/worker | Kiểm tra URL master, DNS service và Spark client image. |
-| Executor không thấy input | `ls /opt/project/data` ở Airflow/worker | Kiểm tra `pipeline_data`, `data-bootstrap` và dùng cùng đường dẫn container. |
-| Validation fail | file raw, header, kích thước | Khôi phục/tạo đúng raw partition, không bypass validation. |
+| Web UI inaccessible | `docker compose ps`, inspect init/webserver logs | Wait for init completion; verify ports and `.env` settings. |
+| DAG not visible in UI | Check Airflow import errors; verify `dags/` volume mount | Fix Python import/syntax; do not manually copy files into container. |
+| Spark submit fails | Check `spark_default` connection and master/worker logs | Verify master URL, network DNS resolution, and Spark client libraries. |
+| Executor cannot find data | Run `ls /opt/project/data` in Airflow and workers | Verify `pipeline_data` mount and `data-bootstrap` execution. |
+| Validation fails | Check raw file existence, header structure, file size | Re-generate daily raw partitions; do not bypass validation. |
 
-## Xác nhận E2E cần bổ sung
+## E2E Verification Record
 
-Chưa ghi nhận E2E trong tài liệu này. Khi nghiệm thu, ghi lại phiên bản Airflow/provider/Spark, UI URL (không password), logical date/DAG run ID happy path, bằng chứng parallelism, retry, rerun idempotent và backfill.
+Record actual verification details here: Airflow/Spark image tags, web UI screenshots, DAG run IDs for happy-path execution, parallelism verification, and backfill execution proofs.

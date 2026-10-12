@@ -110,6 +110,9 @@ def build_spark(app_name="pyspark_rfm"):
         # Match the session used to write curated InvoiceDate/InvoiceDay.
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.showConsoleProgress", "false")
+        # Dữ liệu daily batch nhỏ, dùng 4 shuffle partitions thay vì 200
+        .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.sql.adaptive.enabled", "true")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
@@ -354,6 +357,7 @@ def run(spark, days, data_root, inactive_days=DEFAULT_INACTIVE_DAYS,
     A missing partition fails a single-day run. A backfill skips absent
     partitions. Each snapshot uses all curated history up to its day.
     """
+    start_time = datetime.now()
     paths = data_paths(data_root)
     summary = {"job": "pyspark_rfm", "first_day": days[0].isoformat(),
                "last_day": days[-1].isoformat()}
@@ -387,26 +391,32 @@ def run(spark, days, data_root, inactive_days=DEFAULT_INACTIVE_DAYS,
                 write_outputs(rfm, paths["rfm"], day)
                 write_metrics(paths["metrics"], day, metrics)
                 daily[day.isoformat()] = metrics
-                log.info("%s customers=%d high_value=%d inactive=%d %s", day,
-                         metrics["customers"], metrics["high_value_customers"],
-                         metrics["inactive_customers"],
-                         metrics["customers_by_segment"])
+                log.info(
+                    "pyspark_rfm | date=%s | total_customers=%d | high_value=%d | inactive=%d | output_path=%s",
+                    day, metrics["customers"], metrics["high_value_customers"],
+                    metrics["inactive_customers"], paths["rfm"],
+                )
+                log.info("pyspark_rfm | date=%s | segments=%s", day, json.dumps(metrics["customers_by_segment"]))
             finally:
                 rfm.unpersist()
     finally:
         transactions.unpersist()
 
+    elapsed_seconds = round((datetime.now() - start_time).total_seconds(), 2)
     last = daily[present[-1].isoformat()]
     summary.update(status="SUCCESS", days=len(present),
                    skipped_days=len(missing), customers=last["customers"],
                    high_value_customers=last["high_value_customers"],
-                   inactive_customers=last["inactive_customers"])
+                   inactive_customers=last["inactive_customers"],
+                   duration_seconds=elapsed_seconds)
+    log.info("pyspark_rfm | status=SUCCESS | total_days=%d | duration=%.2fs", len(present), elapsed_seconds)
     return EXIT_OK, summary
 
 
 def main(argv=None):
     logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(message)s")
+                        format="%(asctime)s %(levelname)s %(name)s | %(message)s",
+                        datefmt="%Y-%m-%d %H:%M:%S")
     # Avoid an INFO shutdown message from Py4J following the job summary.
     logging.getLogger("py4j").setLevel(logging.WARN)
     parser = build_arg_parser()
@@ -419,6 +429,11 @@ def main(argv=None):
             spark, days, args.data_root,
             inactive_days=args.inactive_days,
             single_day=args.date is not None)
+        if exit_code != EXIT_OK:
+            raise RuntimeError(f"pyspark_rfm finished with error code {exit_code}: {summary}")
+    except Exception as exc:
+        log.exception("pyspark_rfm encountered fatal error: %s", exc)
+        raise
     finally:
         spark.stop()
 

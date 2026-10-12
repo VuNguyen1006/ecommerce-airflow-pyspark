@@ -181,6 +181,9 @@ def build_spark(app_name="pyspark_clean"):
         # InvoiceDate read back from Parquet shifts by the zone offset.
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.showConsoleProgress", "false")
+        # Dữ liệu daily batch nhỏ (~1.700 dòng), dùng 4 shuffle partitions thay vì 200
+        .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.sql.adaptive.enabled", "true")
         .getOrCreate()
     )
     # Keep the Airflow task log readable: Spark warnings + this job's log.
@@ -612,6 +615,7 @@ def run(spark, days, data_root,
     With ``single_day`` a missing raw file is an error; for a range, days
     without a file (Saturdays, holidays) are skipped.
     """
+    start_time = datetime.now()
     paths = data_paths(data_root)
     summary = {"job": "pyspark_clean", "first_day": days[0].isoformat(),
                "last_day": days[-1].isoformat()}
@@ -659,19 +663,24 @@ def run(spark, days, data_root,
     totals = {key: sum(m[key] for m in metrics.values())
               for key in ("rows_read", "rows_clean", "rows_rejected",
                           "format_errors")}
-    summary.update(status=status, days=len(present), **totals)
-    if len(metrics) <= 31:  # per-day detail for DAG runs, not initial load
-        for day, day_metrics in sorted(metrics.items()):
-            log.info("%s read=%d clean=%d rejected=%d %s", day,
-                     day_metrics["rows_read"], day_metrics["rows_clean"],
-                     day_metrics["rows_rejected"],
-                     day_metrics["rejected_by_reason"])
+    elapsed_seconds = round((datetime.now() - start_time).total_seconds(), 2)
+    summary.update(status=status, days=len(present), duration_seconds=elapsed_seconds, **totals)
+    for day, day_metrics in sorted(metrics.items()):
+        log.info(
+            "pyspark_clean | date=%s | input_rows=%d | clean_rows=%d | rejected_rows=%d | format_errors=%d | output_path=%s",
+            day, day_metrics["rows_read"], day_metrics["rows_clean"],
+            day_metrics["rows_rejected"], day_metrics["format_errors"],
+            paths["curated"],
+        )
+        log.info("pyspark_clean | date=%s | rejects_by_reason=%s", day, json.dumps(day_metrics["rejected_by_reason"]))
+    log.info("pyspark_clean | status=%s | total_days=%d | duration=%.2fs", status, len(present), elapsed_seconds)
     return (EXIT_DQ_GATE if failures else EXIT_OK), summary
 
 
 def main(argv=None):
     logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(message)s")
+                        format="%(asctime)s %(levelname)s %(name)s | %(message)s",
+                        datefmt="%Y-%m-%d %H:%M:%S")
     parser = build_arg_parser()
     args = parser.parse_args(argv)
     days = resolve_days(args, parser)
@@ -684,6 +693,11 @@ def main(argv=None):
             max_reject_rate=args.max_reject_rate,
             keep_non_product=args.keep_non_product,
             single_day=args.date is not None)
+        if exit_code != EXIT_OK:
+            raise RuntimeError(f"pyspark_clean finished with error code {exit_code}: {summary}")
+    except Exception as exc:
+        log.exception("pyspark_clean encountered fatal error: %s", exc)
+        raise
     finally:
         spark.stop()
 
