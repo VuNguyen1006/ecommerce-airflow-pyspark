@@ -99,7 +99,10 @@ docker compose exec spark-worker-1 ls /opt/project/data/raw
 # 2. Trigger backfill in small sequential chunks (e.g., 5-9 days)
 docker compose exec airflow-scheduler airflow dags backfill ecommerce_daily_etl `
   --start-date 2011-12-01 `
-  --end-date 2011-12-09
+  --end-date 2011-12-09 `
+   --reset-dagruns `
+  -y
+
 
 # 3. Verify metrics for the final day in the range
 docker compose exec airflow-scheduler cat /opt/project/data/audit/dq_metrics/dt=2011-12-09/clean.json
