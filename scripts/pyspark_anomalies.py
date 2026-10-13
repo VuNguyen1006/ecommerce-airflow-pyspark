@@ -113,7 +113,7 @@ def build_spark(app_name="pyspark_anomalies"):
         # Match the session used to write curated InvoiceDate/InvoiceDay.
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.showConsoleProgress", "false")
-        # Dữ liệu daily batch nhỏ, dùng 4 shuffle partitions thay vì 200
+        # Small daily batch data; use 4 shuffle partitions instead of default 200
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.adaptive.enabled", "true")
         .getOrCreate()

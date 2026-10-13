@@ -33,6 +33,7 @@ def ecommerce_dag():
 def test_expected_tasks_and_dependencies(ecommerce_dag):
     assert set(ecommerce_dag.task_ids) == {
         "start_pipeline",
+        "wait_for_raw_file",
         "validate_raw_data",
         "submit_pyspark_etl",
         "compute_rfm_metrics",
@@ -40,6 +41,9 @@ def test_expected_tasks_and_dependencies(ecommerce_dag):
         "notify_completion",
     }
     assert ecommerce_dag.get_task("start_pipeline").downstream_task_ids == {
+        "wait_for_raw_file"
+    }
+    assert ecommerce_dag.get_task("wait_for_raw_file").downstream_task_ids == {
         "validate_raw_data"
     }
     assert ecommerce_dag.get_task("validate_raw_data").downstream_task_ids == {
@@ -74,3 +78,5 @@ def test_dag_is_daily_and_serialises_backfill_runs(ecommerce_dag):
     assert ecommerce_dag.max_active_runs == 1
     assert ecommerce_dag.catchup is False
     assert ecommerce_dag.get_task("notify_completion").trigger_rule == "all_done"
+    assert ecommerce_dag.get_task("notify_completion").retries == 0
+    assert ecommerce_dag.dagrun_timeout is not None

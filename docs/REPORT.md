@@ -33,6 +33,7 @@ All Spark applications accept `--date YYYY-MM-DD --data-root /opt/project/data`.
 
 ```text
 start_pipeline
+  -> wait_for_raw_file (FileSensor)
   -> validate_raw_data
   -> submit_pyspark_etl
   -> [compute_rfm_metrics, detect_anomalies]
@@ -41,11 +42,12 @@ start_pipeline
 
 | Task | Responsibility |
 | --- | --- |
-| `validate_raw_data` | Verifies daily raw file existence, size, header schema, and data rows. Non-trading days trigger an intentional skip; empty or invalid files fail for retries. |
+| `wait_for_raw_file` | FileSensor polling for landing raw partition with `reschedule` mode and `soft_fail=True`. |
+| `validate_raw_data` | Verifies daily raw file existence, size, header schema, and data rows; pushes metadata to XCom. |
 | `submit_pyspark_etl` | Executes `pyspark_clean.py`, producing curated Parquet, quarantined rejects, and `clean.json`. |
 | `compute_rfm_metrics` | Executes `pyspark_rfm.py` across historical curated data up to snapshot day. |
 | `detect_anomalies` | Executes `pyspark_anomalies.py` against historical invoices preceding snapshot day. |
-| `notify_completion` | Aggregates DQ metrics and run status with `ALL_DONE` trigger rule while properly raising exceptions on upstream failures. |
+| `notify_completion` | Pulls raw metadata via XCom, aggregates DQ metrics with `ALL_DONE` trigger rule and zero retries. |
 
 The two analytics tasks depend solely on the cleaning step and are independent of each other; the scheduler dispatches them concurrently. Setting `max_active_runs=1` ensures sequential historical processing during backfills, preventing anomaly detection from reading incomplete historical curated partitions without impeding intra-day task parallelism.
 

@@ -33,4 +33,12 @@ else
     --conn-extra '{"deploy-mode":"client","spark-binary":"spark-submit"}'
 fi
 
+if airflow connections get fs_default >/dev/null 2>&1; then
+  echo "Airflow connection fs_default already exists."
+else
+  airflow connections add fs_default \
+    --conn-type fs \
+    --conn-extra '{"path": ""}'
+fi
+
 echo "Airflow initialisation completed."

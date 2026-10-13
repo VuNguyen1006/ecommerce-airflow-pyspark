@@ -181,7 +181,7 @@ def build_spark(app_name="pyspark_clean"):
         # InvoiceDate read back from Parquet shifts by the zone offset.
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.showConsoleProgress", "false")
-        # Dữ liệu daily batch nhỏ (~1.700 dòng), dùng 4 shuffle partitions thay vì 200
+        # Small daily batch data (~1,700 rows); use 4 shuffle partitions instead of default 200
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.adaptive.enabled", "true")
         .getOrCreate()
