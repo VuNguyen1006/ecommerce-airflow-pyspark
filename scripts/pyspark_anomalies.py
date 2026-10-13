@@ -482,7 +482,7 @@ def run(spark, days, data_root,
               for key in ("invoices_evaluated", "anomalies",
                           "above_statistical_count", "above_fixed_count")}
     summary.update(status="SUCCESS", days=len(present),
-                   skipped_days=len(missing), **totals)
+                   skipped_days=len(missing), duration_seconds=elapsed_seconds, **totals)
     log.info("pyspark_anomalies | status=SUCCESS | total_days=%d | duration=%.2fs", len(present), elapsed_seconds)
     return EXIT_OK, summary
 
