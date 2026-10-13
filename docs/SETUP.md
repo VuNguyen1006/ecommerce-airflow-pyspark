@@ -162,6 +162,22 @@ docker compose exec airflow-scheduler airflow tasks states-for-dag-run `
   ecommerce_daily_etl manual__2011-12-09T00:00:00+00:00
 ```
 
+> [!TIP]
+> **Re-running an already triggered date (`DagRunAlreadyExists`):**
+> If you trigger a date that has already been executed, Airflow throws `DagRunAlreadyExists` because the default run ID (`manual__YYYY-MM-DD...`) already exists in the metadata database. To re-run, either:
+> 1. Supply a unique custom run ID using `-r`:
+>    ```powershell
+>    docker compose exec airflow-scheduler airflow dags trigger `
+>      -e 2011-12-09T00:00:00+00:00 `
+>      -r "manual__2011-12-09_retry1" `
+>      ecommerce_daily_etl
+>    ```
+> 2. Or reset and re-execute the existing run using `airflow tasks clear`:
+>    ```powershell
+>    docker compose exec airflow-scheduler airflow tasks clear `
+>      -s 2011-12-09 -e 2011-12-09 -y ecommerce_daily_etl
+>    ```
+
 ### Example 2: Trigger via Airflow Web UI
 1. Open browser at `http://localhost:8080` (login with `admin` / `.env` password).
 2. Locate DAG **`ecommerce_daily_etl`** and toggle it **ON** (unpause).
@@ -349,3 +365,4 @@ docker compose down
 | Spark job fails with exit code 2 | Data quality gate failed (format error > 1% or reject > 95%) | Inspect `clean.json` and files in `audit/rejected/dt=YYYY-MM-DD/`. |
 | Task hanging in running state | Spark core allocation exhausted | Check Spark UI (`http://localhost:8081`). Ensure `spark.cores.max` is set to 1 for parallel analytics jobs. |
 | Spark staging directory rename error | Staging directory permission mismatch | Resolved via `spark.hadoop.fs.permissions.umask-mode=000` in Spark conf. |
+| `airflow.exceptions.DagRunAlreadyExists` | A run already exists for that date with the same run ID | Pass a custom `-r "manual__<date>_<id>"` or clear tasks via `airflow tasks clear -s <date> -e <date> -y ecommerce_daily_etl`. |

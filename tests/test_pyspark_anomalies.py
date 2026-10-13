@@ -214,6 +214,7 @@ def test_end_to_end_writes_flags_and_metrics(spark, tmp_path):
     write_curated(spark, tmp_path, history())
     code, summary = anomalies.run(spark, [process_day], str(tmp_path))
     assert code == anomalies.EXIT_OK
+    summary.pop("duration_seconds", None)
     assert summary == {
         "job": "pyspark_anomalies", "first_day": "2011-12-06",
         "last_day": "2011-12-06", "status": "SUCCESS", "days": 1,
