@@ -153,32 +153,43 @@ def notify_completion(**context):
             )
         if clean_metrics.get("status") == "SUCCESS":
             log.info(
-                "  [1] CLEAN: rows_read=%s, rows_clean=%s, rows_rejected=%s, format_errors=%s",
+                "  [1] CLEAN: rows_read=%s, rows_clean=%s, rows_rejected=%s (reject_rate=%.2f%%), format_errors=%s, clean_revenue=%.2f GBP",
                 clean_metrics.get("rows_read"), clean_metrics.get("rows_clean"),
-                clean_metrics.get("rows_rejected"), clean_metrics.get("format_errors"),
+                clean_metrics.get("rows_rejected"), (clean_metrics.get("reject_rate", 0) * 100),
+                clean_metrics.get("format_errors"), clean_metrics.get("clean_revenue", 0.0),
             )
+            log.info("      Rejected breakdown: %s", clean_metrics.get("rejected_by_reason", {}))
         else:
             log.info("  [1] CLEAN: %s", clean_metrics)
 
         if rfm_metrics.get("status") == "SUCCESS":
             log.info(
-                "  [2] RFM: customers=%s, high_value=%s, inactive=%s",
+                "  [2] RFM: customers=%s, high_value=%s, inactive=%s, revenue=%.2f GBP, segments=%s",
                 rfm_metrics.get("customers"), rfm_metrics.get("high_value_customers"),
-                rfm_metrics.get("inactive_customers"),
+                rfm_metrics.get("inactive_customers"), rfm_metrics.get("revenue", 0.0),
+                rfm_metrics.get("customers_by_segment", {}),
             )
         else:
             log.info("  [2] RFM: %s", rfm_metrics)
 
         if anomalies_metrics.get("status") == "SUCCESS":
             log.info(
-                "  [3] ANOMALIES: invoices=%s, anomalies=%s, statistical_flags=%s, fixed_flags=%s",
+                "  [3] ANOMALIES: invoices_evaluated=%s, anomalies=%s (statistical=%s, fixed=%s), threshold_status=%s, history_invoices=%s",
                 anomalies_metrics.get("invoices_evaluated"), anomalies_metrics.get("anomalies"),
                 anomalies_metrics.get("above_statistical_count"), anomalies_metrics.get("above_fixed_count"),
+                anomalies_metrics.get("threshold_status"), anomalies_metrics.get("history_invoices"),
             )
         else:
             log.info("  [3] ANOMALIES: %s", anomalies_metrics)
         log.info("======================================================================")
         log.info("E-commerce ETL run summary JSON: %s", json.dumps(summary, sort_keys=True))
+
+        # Push granular XCom keys for easy inspection in the Airflow UI / downstream access
+        ti = context["ti"]
+        ti.xcom_push(key="clean_metrics", value=clean_metrics)
+        ti.xcom_push(key="rfm_metrics", value=rfm_metrics)
+        ti.xcom_push(key="anomalies_metrics", value=anomalies_metrics)
+        ti.xcom_push(key="pipeline_status", value="SUCCESS")
 
         # 1. Detect failed upstream tasks: do not hide failures; trigger a pipeline failure
         failed_tasks = [
