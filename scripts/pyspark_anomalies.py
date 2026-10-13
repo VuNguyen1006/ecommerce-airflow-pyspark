@@ -116,6 +116,7 @@ def build_spark(app_name="pyspark_anomalies"):
         # Small daily batch data; use 4 shuffle partitions instead of default 200
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.adaptive.enabled", "true")
+        .config("spark.hadoop.fs.permissions.umask-mode", "000")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
@@ -481,7 +482,7 @@ def run(spark, days, data_root,
               for key in ("invoices_evaluated", "anomalies",
                           "above_statistical_count", "above_fixed_count")}
     summary.update(status="SUCCESS", days=len(present),
-                   skipped_days=len(missing), duration_seconds=elapsed_seconds, **totals)
+                   skipped_days=len(missing), **totals)
     log.info("pyspark_anomalies | status=SUCCESS | total_days=%d | duration=%.2fs", len(present), elapsed_seconds)
     return EXIT_OK, summary
 

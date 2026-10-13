@@ -260,6 +260,7 @@ with DAG(
             "spark.executor.memory": "512m",
             "spark.sql.shuffle.partitions": "4",
             "spark.sql.adaptive.enabled": "true",
+            "spark.hadoop.fs.permissions.umask-mode": "000",
         },
         application_args=[
             "--date",
@@ -281,6 +282,7 @@ with DAG(
             "spark.executor.memory": "512m",
             "spark.sql.shuffle.partitions": "4",
             "spark.sql.adaptive.enabled": "true",
+            "spark.hadoop.fs.permissions.umask-mode": "000",
         },
         application_args=[
             "--date",
@@ -302,6 +304,7 @@ with DAG(
             "spark.executor.memory": "512m",
             "spark.sql.shuffle.partitions": "4",
             "spark.sql.adaptive.enabled": "true",
+            "spark.hadoop.fs.permissions.umask-mode": "000",
         },
         application_args=[
             "--date",

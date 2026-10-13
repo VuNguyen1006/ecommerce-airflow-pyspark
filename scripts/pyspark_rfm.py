@@ -113,6 +113,7 @@ def build_spark(app_name="pyspark_rfm"):
         # Small daily batch data; use 4 shuffle partitions instead of default 200
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.adaptive.enabled", "true")
+        .config("spark.hadoop.fs.permissions.umask-mode", "000")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
