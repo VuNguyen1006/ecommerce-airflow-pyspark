@@ -1,0 +1,17 @@
+26/10/18 14:29:38 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/18 14:29:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 0) / 2]
+
+[Stage 0:>                                                          (0 + 2) / 2]
+
+                                                                                
+PySpark 3.5.5
+SPARK_RANGE_COUNT 10
+ERROR: The process with PID 18428 (child process of PID 27488) could not be terminated.
+Reason: There is no running instance of the task.
+
+SUCCESS: The process with PID 27488 (child process of PID 5252) has been terminated.
+SUCCESS: The process with PID 5252 (child process of PID 4844) has been terminated.

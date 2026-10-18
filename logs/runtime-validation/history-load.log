@@ -1,0 +1,660 @@
+/home/airflow/.local/lib/python3.11/site-packages/pyspark/bin/load-spark-env.sh: line 68: ps: command not found
+26/10/18 07:34:15 INFO SparkContext: Running Spark version 3.5.5
+26/10/18 07:34:15 INFO SparkContext: OS info Linux, 6.18.40.1-microsoft-standard-WSL2, amd64
+26/10/18 07:34:15 INFO SparkContext: Java version 17.0.20.1
+26/10/18 07:34:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/18 07:34:15 INFO ResourceUtils: ==============================================================
+26/10/18 07:34:15 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/10/18 07:34:15 INFO ResourceUtils: ==============================================================
+26/10/18 07:34:15 INFO SparkContext: Submitted application: pyspark_clean
+26/10/18 07:34:15 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 512, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/10/18 07:34:15 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/10/18 07:34:15 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/10/18 07:34:15 INFO SecurityManager: Changing view acls to: airflow
+26/10/18 07:34:15 INFO SecurityManager: Changing modify acls to: airflow
+26/10/18 07:34:15 INFO SecurityManager: Changing view acls groups to: 
+26/10/18 07:34:15 INFO SecurityManager: Changing modify acls groups to: 
+26/10/18 07:34:15 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: airflow; groups with view permissions: EMPTY; users with modify permissions: airflow; groups with modify permissions: EMPTY
+26/10/18 07:34:15 INFO Utils: Successfully started service 'sparkDriver' on port 41099.
+26/10/18 07:34:15 INFO SparkEnv: Registering MapOutputTracker
+26/10/18 07:34:15 INFO SparkEnv: Registering BlockManagerMaster
+26/10/18 07:34:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/10/18 07:34:15 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/10/18 07:34:15 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/10/18 07:34:15 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-056df440-1f7e-4484-a938-8e7366bba616
+26/10/18 07:34:15 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/10/18 07:34:15 INFO SparkEnv: Registering OutputCommitCoordinator
+26/10/18 07:34:15 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/10/18 07:34:15 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/10/18 07:34:15 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/10/18 07:34:15 INFO TransportClientFactory: Successfully created connection to spark-master/172.23.0.4:7077 after 17 ms (0 ms spent in bootstraps)
+26/10/18 07:34:15 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261018073415-0000
+26/10/18 07:34:15 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 39469.
+26/10/18 07:34:15 INFO NettyBlockTransferService: Server created on 3670bae2a454:39469
+26/10/18 07:34:15 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/10/18 07:34:15 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261018073415-0000/0 on worker-20261018073128-172.23.0.7-33109 (172.23.0.7:33109) with 1 core(s)
+26/10/18 07:34:15 INFO StandaloneSchedulerBackend: Granted executor ID app-20261018073415-0000/0 on hostPort 172.23.0.7:33109 with 1 core(s), 512.0 MiB RAM
+26/10/18 07:34:15 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 3670bae2a454, 39469, None)
+26/10/18 07:34:15 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261018073415-0000/1 on worker-20261018073128-172.23.0.6-41909 (172.23.0.6:41909) with 1 core(s)
+26/10/18 07:34:15 INFO StandaloneSchedulerBackend: Granted executor ID app-20261018073415-0000/1 on hostPort 172.23.0.6:41909 with 1 core(s), 512.0 MiB RAM
+26/10/18 07:34:15 INFO BlockManagerMasterEndpoint: Registering block manager 3670bae2a454:39469 with 434.4 MiB RAM, BlockManagerId(driver, 3670bae2a454, 39469, None)
+26/10/18 07:34:15 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 3670bae2a454, 39469, None)
+26/10/18 07:34:15 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 3670bae2a454, 39469, None)
+26/10/18 07:34:15 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261018073415-0000/1 is now RUNNING
+26/10/18 07:34:15 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261018073415-0000/0 is now RUNNING
+26/10/18 07:34:15 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+2026-10-18 07:34:17 INFO pyspark_clean | Skipping 69 days with no raw file
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-01 | input_rows=3108 | clean_rows=1892 | rejected_rows=1216 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-01 | rejects_by_reason={"cancelled_invoice": 26, "duplicate_row": 44, "missing_customer_id": 1140, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-02 | input_rows=2109 | clean_rows=1957 | rejected_rows=152 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-02 | rejects_by_reason={"cancelled_invoice": 44, "duplicate_row": 41, "missing_customer_id": 65, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-03 | input_rows=2202 | clean_rows=1076 | rejected_rows=1126 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-03 | rejects_by_reason={"cancelled_invoice": 14, "duplicate_row": 17, "missing_customer_id": 1085, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-05 | input_rows=2725 | clean_rows=2590 | rejected_rows=135 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-05 | rejects_by_reason={"cancelled_invoice": 16, "duplicate_row": 105, "missing_customer_id": 1, "non_positive_unit_price": 1, "non_product_code": 12}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-06 | input_rows=3878 | clean_rows=1889 | rejected_rows=1989 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-06 | rejects_by_reason={"cancelled_invoice": 29, "duplicate_row": 48, "missing_customer_id": 1904, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-07 | input_rows=2963 | clean_rows=1091 | rejected_rows=1872 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-07 | rejects_by_reason={"cancelled_invoice": 23, "duplicate_row": 16, "missing_customer_id": 1830, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-08 | input_rows=2647 | clean_rows=1903 | rejected_rows=744 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-08 | rejects_by_reason={"cancelled_invoice": 73, "duplicate_row": 39, "missing_customer_id": 626, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-09 | input_rows=2891 | clean_rows=1727 | rejected_rows=1164 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-09 | rejects_by_reason={"cancelled_invoice": 73, "duplicate_row": 10, "missing_customer_id": 1069, "non_product_code": 12}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-10 | input_rows=2758 | clean_rows=1355 | rejected_rows=1403 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-10 | rejects_by_reason={"cancelled_invoice": 69, "duplicate_row": 22, "missing_customer_id": 1309, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-12 | input_rows=1451 | clean_rows=1380 | rejected_rows=71 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-12 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 56, "missing_customer_id": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-13 | input_rows=2283 | clean_rows=1258 | rejected_rows=1025 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-13 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 7, "missing_customer_id": 999, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-14 | input_rows=2087 | clean_rows=1592 | rejected_rows=495 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-14 | rejects_by_reason={"cancelled_invoice": 75, "duplicate_row": 24, "missing_customer_id": 391, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-15 | input_rows=1349 | clean_rows=1275 | rejected_rows=74 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-15 | rejects_by_reason={"cancelled_invoice": 41, "duplicate_row": 12, "missing_customer_id": 19, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-16 | input_rows=1790 | clean_rows=1646 | rejected_rows=144 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-16 | rejects_by_reason={"cancelled_invoice": 39, "duplicate_row": 18, "missing_customer_id": 84, "non_positive_unit_price": 1, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-17 | input_rows=3115 | clean_rows=706 | rejected_rows=2409 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-17 | rejects_by_reason={"cancelled_invoice": 9, "duplicate_row": 3, "missing_customer_id": 2384, "non_product_code": 13}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-19 | input_rows=522 | clean_rows=472 | rejected_rows=50 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-19 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 20, "missing_customer_id": 24, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-20 | input_rows=1763 | clean_rows=822 | rejected_rows=941 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-20 | rejects_by_reason={"cancelled_invoice": 84, "duplicate_row": 3, "missing_customer_id": 850, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-21 | input_rows=1586 | clean_rows=392 | rejected_rows=1194 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-21 | rejects_by_reason={"cancelled_invoice": 20, "duplicate_row": 1, "missing_customer_id": 1168, "non_positive_unit_price": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-22 | input_rows=291 | clean_rows=215 | rejected_rows=76 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-22 | rejects_by_reason={"cancelled_invoice": 5, "missing_customer_id": 70, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-23 | input_rows=963 | clean_rows=331 | rejected_rows=632 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2010-12-23 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 1, "missing_customer_id": 610, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-04 | input_rows=1184 | clean_rows=734 | rejected_rows=450 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-04 | rejects_by_reason={"cancelled_invoice": 14, "duplicate_row": 9, "missing_customer_id": 424, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-05 | input_rows=1743 | clean_rows=1042 | rejected_rows=701 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-05 | rejects_by_reason={"cancelled_invoice": 70, "duplicate_row": 2, "missing_customer_id": 626, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-06 | input_rows=1832 | clean_rows=1258 | rejected_rows=574 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-06 | rejects_by_reason={"cancelled_invoice": 59, "duplicate_row": 3, "missing_customer_id": 507, "non_positive_unit_price": 2, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-07 | input_rows=1794 | clean_rows=1066 | rejected_rows=728 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-07 | rejects_by_reason={"cancelled_invoice": 28, "missing_customer_id": 693, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-09 | input_rows=1117 | clean_rows=1071 | rejected_rows=46 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-09 | rejects_by_reason={"cancelled_invoice": 19, "duplicate_row": 24, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-10 | input_rows=1976 | clean_rows=786 | rejected_rows=1190 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-10 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 2, "missing_customer_id": 1177, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-11 | input_rows=1454 | clean_rows=828 | rejected_rows=626 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-11 | rejects_by_reason={"cancelled_invoice": 48, "duplicate_row": 6, "missing_customer_id": 565, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-12 | input_rows=1809 | clean_rows=887 | rejected_rows=922 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-12 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 12, "missing_customer_id": 884, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-13 | input_rows=1445 | clean_rows=722 | rejected_rows=723 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-13 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 2, "missing_customer_id": 708, "non_positive_unit_price": 1, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-14 | input_rows=1510 | clean_rows=792 | rejected_rows=718 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-14 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 3, "missing_customer_id": 693, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-16 | input_rows=646 | clean_rows=603 | rejected_rows=43 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-16 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 38, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-17 | input_rows=2557 | clean_rows=947 | rejected_rows=1610 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-17 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 11, "missing_customer_id": 1591, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-18 | input_rows=1447 | clean_rows=516 | rejected_rows=931 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-18 | rejects_by_reason={"cancelled_invoice": 9, "duplicate_row": 6, "missing_customer_id": 910, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-19 | input_rows=1416 | clean_rows=936 | rejected_rows=480 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-19 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 12, "missing_customer_id": 458, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-20 | input_rows=1502 | clean_rows=682 | rejected_rows=820 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-20 | rejects_by_reason={"cancelled_invoice": 19, "duplicate_row": 6, "missing_customer_id": 792, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-21 | input_rows=1594 | clean_rows=683 | rejected_rows=911 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-21 | rejects_by_reason={"cancelled_invoice": 60, "duplicate_row": 2, "missing_customer_id": 846, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-23 | input_rows=879 | clean_rows=841 | rejected_rows=38 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-23 | rejects_by_reason={"cancelled_invoice": 19, "duplicate_row": 18, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-24 | input_rows=1485 | clean_rows=752 | rejected_rows=733 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-24 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 4, "missing_customer_id": 712, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-25 | input_rows=1654 | clean_rows=1171 | rejected_rows=483 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-25 | rejects_by_reason={"cancelled_invoice": 54, "duplicate_row": 21, "missing_customer_id": 403, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-26 | input_rows=1289 | clean_rows=975 | rejected_rows=314 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-26 | rejects_by_reason={"cancelled_invoice": 31, "duplicate_row": 14, "missing_customer_id": 265, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-27 | input_rows=1575 | clean_rows=1280 | rejected_rows=295 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-27 | rejects_by_reason={"cancelled_invoice": 64, "duplicate_row": 23, "missing_customer_id": 203, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-28 | input_rows=1008 | clean_rows=638 | rejected_rows=370 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-28 | rejects_by_reason={"cancelled_invoice": 59, "duplicate_row": 2, "missing_customer_id": 305, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-30 | input_rows=722 | clean_rows=697 | rejected_rows=25 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-30 | rejects_by_reason={"cancelled_invoice": 8, "duplicate_row": 17}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-31 | input_rows=1509 | clean_rows=989 | rejected_rows=520 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-01-31 | rejects_by_reason={"cancelled_invoice": 36, "duplicate_row": 4, "missing_customer_id": 473, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-01 | input_rows=1574 | clean_rows=1212 | rejected_rows=362 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-01 | rejects_by_reason={"cancelled_invoice": 37, "duplicate_row": 7, "missing_customer_id": 312, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-02 | input_rows=1411 | clean_rows=971 | rejected_rows=440 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-02 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 20, "missing_customer_id": 405, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-03 | input_rows=989 | clean_rows=838 | rejected_rows=151 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-03 | rejects_by_reason={"cancelled_invoice": 9, "duplicate_row": 5, "missing_customer_id": 131, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-04 | input_rows=1232 | clean_rows=720 | rejected_rows=512 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-04 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 8, "missing_customer_id": 490, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-06 | input_rows=279 | clean_rows=273 | rejected_rows=6 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-06 | rejects_by_reason={"duplicate_row": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-07 | input_rows=1261 | clean_rows=945 | rejected_rows=316 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-07 | rejects_by_reason={"cancelled_invoice": 29, "duplicate_row": 9, "missing_customer_id": 278}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-08 | input_rows=1228 | clean_rows=612 | rejected_rows=616 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-08 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 3, "missing_customer_id": 587, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-09 | input_rows=879 | clean_rows=432 | rejected_rows=447 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-09 | rejects_by_reason={"duplicate_row": 1, "missing_customer_id": 440, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-10 | input_rows=785 | clean_rows=650 | rejected_rows=135 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-10 | rejects_by_reason={"cancelled_invoice": 62, "duplicate_row": 9, "missing_customer_id": 61, "non_positive_unit_price": 1, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-11 | input_rows=957 | clean_rows=527 | rejected_rows=430 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-11 | rejects_by_reason={"cancelled_invoice": 84, "duplicate_row": 2, "missing_customer_id": 343, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-13 | input_rows=624 | clean_rows=595 | rejected_rows=29 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-13 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 14}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-14 | input_rows=1108 | clean_rows=696 | rejected_rows=412 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-14 | rejects_by_reason={"cancelled_invoice": 20, "duplicate_row": 3, "missing_customer_id": 386, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-15 | input_rows=1335 | clean_rows=1030 | rejected_rows=305 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-15 | rejects_by_reason={"cancelled_invoice": 14, "duplicate_row": 9, "missing_customer_id": 279, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-16 | input_rows=1191 | clean_rows=991 | rejected_rows=200 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-16 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 7, "missing_customer_id": 184, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-17 | input_rows=1719 | clean_rows=1048 | rejected_rows=671 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-17 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 5, "missing_customer_id": 655, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-18 | input_rows=854 | clean_rows=591 | rejected_rows=263 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-18 | rejects_by_reason={"cancelled_invoice": 27, "duplicate_row": 6, "missing_customer_id": 226, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-20 | input_rows=864 | clean_rows=822 | rejected_rows=42 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-20 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 36, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-21 | input_rows=1425 | clean_rows=933 | rejected_rows=492 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-21 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 13, "missing_customer_id": 458, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-22 | input_rows=1593 | clean_rows=1139 | rejected_rows=454 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-22 | rejects_by_reason={"cancelled_invoice": 23, "duplicate_row": 5, "missing_customer_id": 425, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-23 | input_rows=1578 | clean_rows=960 | rejected_rows=618 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-23 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 2, "missing_customer_id": 607, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-24 | input_rows=1294 | clean_rows=1103 | rejected_rows=191 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-24 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 5, "missing_customer_id": 163, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-25 | input_rows=978 | clean_rows=805 | rejected_rows=173 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-25 | rejects_by_reason={"cancelled_invoice": 8, "duplicate_row": 1, "missing_customer_id": 159, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-27 | input_rows=812 | clean_rows=783 | rejected_rows=29 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-27 | rejects_by_reason={"cancelled_invoice": 2, "duplicate_row": 26, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-28 | input_rows=1737 | clean_rows=954 | rejected_rows=783 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-02-28 | rejects_by_reason={"cancelled_invoice": 1, "duplicate_row": 19, "missing_customer_id": 755, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-01 | input_rows=1361 | clean_rows=1084 | rejected_rows=277 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-01 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 5, "missing_customer_id": 258, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-02 | input_rows=935 | clean_rows=885 | rejected_rows=50 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-02 | rejects_by_reason={"cancelled_invoice": 42, "duplicate_row": 5, "missing_customer_id": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-03 | input_rows=1389 | clean_rows=909 | rejected_rows=480 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-03 | rejects_by_reason={"cancelled_invoice": 35, "duplicate_row": 4, "missing_customer_id": 435, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-04 | input_rows=1107 | clean_rows=870 | rejected_rows=237 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-04 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 10, "missing_customer_id": 218, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-06 | input_rows=844 | clean_rows=812 | rejected_rows=32 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-06 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 9, "missing_customer_id": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-07 | input_rows=1971 | clean_rows=1086 | rejected_rows=885 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-07 | rejects_by_reason={"cancelled_invoice": 59, "duplicate_row": 11, "missing_customer_id": 810, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-08 | input_rows=1600 | clean_rows=1173 | rejected_rows=427 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-08 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 10, "missing_customer_id": 405, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-09 | input_rows=1277 | clean_rows=1005 | rejected_rows=272 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-09 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 9, "missing_customer_id": 244, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-10 | input_rows=1131 | clean_rows=899 | rejected_rows=232 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-10 | rejects_by_reason={"cancelled_invoice": 45, "duplicate_row": 1, "missing_customer_id": 185, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-11 | input_rows=959 | clean_rows=643 | rejected_rows=316 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-11 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 1, "missing_customer_id": 298, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-13 | input_rows=537 | clean_rows=519 | rejected_rows=18 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-13 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 12, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-14 | input_rows=1111 | clean_rows=1065 | rejected_rows=46 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-14 | rejects_by_reason={"cancelled_invoice": 19, "duplicate_row": 17, "missing_customer_id": 4, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-15 | input_rows=1292 | clean_rows=838 | rejected_rows=454 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-15 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 6, "missing_customer_id": 437, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-16 | input_rows=874 | clean_rows=829 | rejected_rows=45 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-16 | rejects_by_reason={"cancelled_invoice": 9, "duplicate_row": 9, "missing_customer_id": 20, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-17 | input_rows=2074 | clean_rows=1026 | rejected_rows=1048 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-17 | rejects_by_reason={"cancelled_invoice": 57, "duplicate_row": 9, "missing_customer_id": 978, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-18 | input_rows=1379 | clean_rows=995 | rejected_rows=384 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-18 | rejects_by_reason={"cancelled_invoice": 33, "duplicate_row": 20, "missing_customer_id": 326, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-20 | input_rows=1453 | clean_rows=1176 | rejected_rows=277 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-20 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 25, "missing_customer_id": 240, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-21 | input_rows=1068 | clean_rows=967 | rejected_rows=101 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-21 | rejects_by_reason={"cancelled_invoice": 28, "duplicate_row": 6, "missing_customer_id": 66, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-22 | input_rows=2384 | clean_rows=1210 | rejected_rows=1174 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-22 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 11, "missing_customer_id": 1145, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-23 | input_rows=1319 | clean_rows=1014 | rejected_rows=305 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-23 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 16, "missing_customer_id": 270, "non_positive_unit_price": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-24 | input_rows=1577 | clean_rows=1484 | rejected_rows=93 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-24 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 54, "missing_customer_id": 18, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-25 | input_rows=1386 | clean_rows=967 | rejected_rows=419 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-25 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 10, "missing_customer_id": 384, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-27 | input_rows=737 | clean_rows=705 | rejected_rows=32 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-27 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 7, "missing_customer_id": 1, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-28 | input_rows=1672 | clean_rows=1290 | rejected_rows=382 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-28 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 9, "missing_customer_id": 348, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-29 | input_rows=1983 | clean_rows=1052 | rejected_rows=931 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-29 | rejects_by_reason={"cancelled_invoice": 17, "missing_customer_id": 914}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-30 | input_rows=1590 | clean_rows=1236 | rejected_rows=354 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-30 | rejects_by_reason={"cancelled_invoice": 30, "duplicate_row": 25, "missing_customer_id": 294, "non_positive_unit_price": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-31 | input_rows=1738 | clean_rows=1011 | rejected_rows=727 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-03-31 | rejects_by_reason={"cancelled_invoice": 95, "duplicate_row": 4, "missing_customer_id": 624, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-01 | input_rows=1261 | clean_rows=1102 | rejected_rows=159 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-01 | rejects_by_reason={"cancelled_invoice": 18, "duplicate_row": 15, "missing_customer_id": 120, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-03 | input_rows=731 | clean_rows=699 | rejected_rows=32 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-03 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 20, "missing_customer_id": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-04 | input_rows=1705 | clean_rows=1182 | rejected_rows=523 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-04 | rejects_by_reason={"cancelled_invoice": 42, "duplicate_row": 8, "missing_customer_id": 462, "non_positive_unit_price": 1, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-05 | input_rows=1215 | clean_rows=931 | rejected_rows=284 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-05 | rejects_by_reason={"cancelled_invoice": 50, "duplicate_row": 4, "missing_customer_id": 228, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-06 | input_rows=1122 | clean_rows=794 | rejected_rows=328 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-06 | rejects_by_reason={"cancelled_invoice": 8, "duplicate_row": 5, "missing_customer_id": 315}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-07 | input_rows=1527 | clean_rows=1274 | rejected_rows=253 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-07 | rejects_by_reason={"cancelled_invoice": 20, "duplicate_row": 19, "missing_customer_id": 209, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-08 | input_rows=1441 | clean_rows=1018 | rejected_rows=423 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-08 | rejects_by_reason={"cancelled_invoice": 18, "duplicate_row": 3, "missing_customer_id": 399, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-10 | input_rows=940 | clean_rows=919 | rejected_rows=21 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-10 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 13, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-11 | input_rows=1259 | clean_rows=1128 | rejected_rows=131 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-11 | rejects_by_reason={"cancelled_invoice": 35, "duplicate_row": 4, "missing_customer_id": 85, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-12 | input_rows=1152 | clean_rows=1067 | rejected_rows=85 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-12 | rejects_by_reason={"cancelled_invoice": 38, "duplicate_row": 8, "missing_customer_id": 37, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-13 | input_rows=1052 | clean_rows=1006 | rejected_rows=46 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-13 | rejects_by_reason={"cancelled_invoice": 26, "duplicate_row": 12, "missing_customer_id": 5, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-14 | input_rows=1608 | clean_rows=1463 | rejected_rows=145 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-14 | rejects_by_reason={"cancelled_invoice": 58, "duplicate_row": 7, "missing_customer_id": 72, "non_positive_unit_price": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-15 | input_rows=1483 | clean_rows=773 | rejected_rows=710 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-15 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 3, "missing_customer_id": 699, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-17 | input_rows=968 | clean_rows=935 | rejected_rows=33 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-17 | rejects_by_reason={"cancelled_invoice": 2, "duplicate_row": 29, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-18 | input_rows=3208 | clean_rows=1393 | rejected_rows=1815 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-18 | rejects_by_reason={"cancelled_invoice": 74, "duplicate_row": 17, "missing_customer_id": 1719, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-19 | input_rows=1887 | clean_rows=1162 | rejected_rows=725 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-19 | rejects_by_reason={"cancelled_invoice": 27, "duplicate_row": 17, "missing_customer_id": 675, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-20 | input_rows=1025 | clean_rows=907 | rejected_rows=118 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-20 | rejects_by_reason={"cancelled_invoice": 25, "duplicate_row": 2, "missing_customer_id": 89, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-21 | input_rows=1930 | clean_rows=1374 | rejected_rows=556 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-21 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 4, "missing_customer_id": 539, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-26 | input_rows=1903 | clean_rows=1198 | rejected_rows=705 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-26 | rejects_by_reason={"cancelled_invoice": 34, "duplicate_row": 8, "missing_customer_id": 659, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-27 | input_rows=1307 | clean_rows=1033 | rejected_rows=274 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-27 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 6, "missing_customer_id": 238, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-28 | input_rows=1192 | clean_rows=987 | rejected_rows=205 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-04-28 | rejects_by_reason={"cancelled_invoice": 32, "duplicate_row": 5, "missing_customer_id": 162, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-01 | input_rows=452 | clean_rows=445 | rejected_rows=7 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-01 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 2, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-03 | input_rows=1449 | clean_rows=969 | rejected_rows=480 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-03 | rejects_by_reason={"cancelled_invoice": 38, "duplicate_row": 9, "missing_customer_id": 427, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-04 | input_rows=1161 | clean_rows=1131 | rejected_rows=30 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-04 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 6, "missing_customer_id": 6, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-05 | input_rows=1838 | clean_rows=1197 | rejected_rows=641 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-05 | rejects_by_reason={"cancelled_invoice": 37, "duplicate_row": 5, "missing_customer_id": 592, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-06 | input_rows=2051 | clean_rows=1299 | rejected_rows=752 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-06 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 2, "missing_customer_id": 730, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-08 | input_rows=1506 | clean_rows=1444 | rejected_rows=62 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-08 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 54, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-09 | input_rows=1766 | clean_rows=1052 | rejected_rows=714 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-09 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 2, "missing_customer_id": 699, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-10 | input_rows=2586 | clean_rows=1283 | rejected_rows=1303 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-10 | rejects_by_reason={"cancelled_invoice": 53, "duplicate_row": 12, "missing_customer_id": 1233, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-11 | input_rows=1701 | clean_rows=1452 | rejected_rows=249 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-11 | rejects_by_reason={"cancelled_invoice": 34, "duplicate_row": 7, "missing_customer_id": 204, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-12 | input_rows=1965 | clean_rows=1731 | rejected_rows=234 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-12 | rejects_by_reason={"cancelled_invoice": 36, "duplicate_row": 12, "missing_customer_id": 176, "non_positive_unit_price": 1, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-13 | input_rows=1425 | clean_rows=1093 | rejected_rows=332 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-13 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 11, "missing_customer_id": 314, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-15 | input_rows=809 | clean_rows=757 | rejected_rows=52 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-15 | rejects_by_reason={"duplicate_row": 3, "missing_customer_id": 46, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-16 | input_rows=1609 | clean_rows=1179 | rejected_rows=430 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-16 | rejects_by_reason={"cancelled_invoice": 4, "missing_customer_id": 423, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-17 | input_rows=1932 | clean_rows=1287 | rejected_rows=645 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-17 | rejects_by_reason={"cancelled_invoice": 45, "duplicate_row": 8, "missing_customer_id": 588, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-18 | input_rows=1366 | clean_rows=1135 | rejected_rows=231 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-18 | rejects_by_reason={"cancelled_invoice": 14, "duplicate_row": 19, "missing_customer_id": 192, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-19 | input_rows=1949 | clean_rows=1504 | rejected_rows=445 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-19 | rejects_by_reason={"cancelled_invoice": 51, "duplicate_row": 11, "missing_customer_id": 376, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-20 | input_rows=1129 | clean_rows=941 | rejected_rows=188 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-20 | rejects_by_reason={"cancelled_invoice": 18, "duplicate_row": 11, "missing_customer_id": 154, "non_positive_unit_price": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-22 | input_rows=1564 | clean_rows=1532 | rejected_rows=32 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-22 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 17, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-23 | input_rows=1646 | clean_rows=1260 | rejected_rows=386 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-23 | rejects_by_reason={"cancelled_invoice": 60, "duplicate_row": 14, "missing_customer_id": 301, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-24 | input_rows=1750 | clean_rows=1062 | rejected_rows=688 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-24 | rejects_by_reason={"cancelled_invoice": 46, "duplicate_row": 1, "missing_customer_id": 639, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-25 | input_rows=1322 | clean_rows=998 | rejected_rows=324 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-25 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 3, "missing_customer_id": 302, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-26 | input_rows=971 | clean_rows=878 | rejected_rows=93 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-26 | rejects_by_reason={"cancelled_invoice": 19, "missing_customer_id": 67, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-27 | input_rows=1170 | clean_rows=831 | rejected_rows=339 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-27 | rejects_by_reason={"cancelled_invoice": 33, "duplicate_row": 6, "missing_customer_id": 295, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-29 | input_rows=632 | clean_rows=612 | rejected_rows=20 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-29 | rejects_by_reason={"cancelled_invoice": 2, "duplicate_row": 17, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-31 | input_rows=1281 | clean_rows=888 | rejected_rows=393 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-05-31 | rejects_by_reason={"cancelled_invoice": 14, "duplicate_row": 15, "missing_customer_id": 358, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-01 | input_rows=1456 | clean_rows=697 | rejected_rows=759 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-01 | rejects_by_reason={"cancelled_invoice": 38, "duplicate_row": 1, "missing_customer_id": 717, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-02 | input_rows=1588 | clean_rows=1028 | rejected_rows=560 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-02 | rejects_by_reason={"cancelled_invoice": 39, "duplicate_row": 3, "missing_customer_id": 517, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-03 | input_rows=858 | clean_rows=645 | rejected_rows=213 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-03 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 2, "missing_customer_id": 201, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-05 | input_rows=1561 | clean_rows=1493 | rejected_rows=68 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-05 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 55, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-06 | input_rows=1229 | clean_rows=1033 | rejected_rows=196 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-06 | rejects_by_reason={"cancelled_invoice": 54, "duplicate_row": 2, "missing_customer_id": 135, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-07 | input_rows=1926 | clean_rows=1426 | rejected_rows=500 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-07 | rejects_by_reason={"cancelled_invoice": 30, "duplicate_row": 25, "missing_customer_id": 442, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-08 | input_rows=2327 | clean_rows=1447 | rejected_rows=880 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-08 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 12, "missing_customer_id": 840, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-09 | input_rows=1850 | clean_rows=1379 | rejected_rows=471 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-09 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 7, "missing_customer_id": 431, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-10 | input_rows=1067 | clean_rows=690 | rejected_rows=377 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-10 | rejects_by_reason={"cancelled_invoice": 20, "missing_customer_id": 355, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-12 | input_rows=1075 | clean_rows=1044 | rejected_rows=31 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-12 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 20, "missing_customer_id": 2, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-13 | input_rows=1472 | clean_rows=1113 | rejected_rows=359 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-13 | rejects_by_reason={"cancelled_invoice": 68, "duplicate_row": 2, "missing_customer_id": 279, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-14 | input_rows=1587 | clean_rows=1017 | rejected_rows=570 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-14 | rejects_by_reason={"cancelled_invoice": 8, "duplicate_row": 2, "missing_customer_id": 559, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-15 | input_rows=1718 | clean_rows=1255 | rejected_rows=463 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-15 | rejects_by_reason={"cancelled_invoice": 29, "duplicate_row": 29, "missing_customer_id": 400, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-16 | input_rows=1534 | clean_rows=1244 | rejected_rows=290 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-16 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 10, "missing_customer_id": 253, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-17 | input_rows=961 | clean_rows=850 | rejected_rows=111 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-17 | rejects_by_reason={"cancelled_invoice": 19, "duplicate_row": 4, "missing_customer_id": 85, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-19 | input_rows=1167 | clean_rows=1145 | rejected_rows=22 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-19 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 8, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-20 | input_rows=2020 | clean_rows=1155 | rejected_rows=865 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-20 | rejects_by_reason={"cancelled_invoice": 38, "duplicate_row": 5, "missing_customer_id": 818, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-21 | input_rows=1538 | clean_rows=975 | rejected_rows=563 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-21 | rejects_by_reason={"cancelled_invoice": 41, "duplicate_row": 3, "missing_customer_id": 515, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-22 | input_rows=1017 | clean_rows=975 | rejected_rows=42 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-22 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 5, "missing_customer_id": 26, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-23 | input_rows=1973 | clean_rows=1549 | rejected_rows=424 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-23 | rejects_by_reason={"cancelled_invoice": 23, "duplicate_row": 20, "missing_customer_id": 374, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-24 | input_rows=1039 | clean_rows=723 | rejected_rows=316 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-24 | rejects_by_reason={"cancelled_invoice": 9, "duplicate_row": 4, "missing_customer_id": 300, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-26 | input_rows=708 | clean_rows=653 | rejected_rows=55 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-26 | rejects_by_reason={"cancelled_invoice": 41, "duplicate_row": 12, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-27 | input_rows=1182 | clean_rows=775 | rejected_rows=407 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-27 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 10, "missing_customer_id": 372, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-28 | input_rows=1043 | clean_rows=774 | rejected_rows=269 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-28 | rejects_by_reason={"cancelled_invoice": 25, "duplicate_row": 11, "missing_customer_id": 231, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-29 | input_rows=1358 | clean_rows=553 | rejected_rows=805 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-29 | rejects_by_reason={"cancelled_invoice": 34, "duplicate_row": 1, "missing_customer_id": 768, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-30 | input_rows=1620 | clean_rows=1182 | rejected_rows=438 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-06-30 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 6, "missing_customer_id": 418, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-01 | input_rows=1027 | clean_rows=812 | rejected_rows=215 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-01 | rejects_by_reason={"cancelled_invoice": 42, "duplicate_row": 16, "missing_customer_id": 151, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-03 | input_rows=602 | clean_rows=577 | rejected_rows=25 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-03 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 21}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-04 | input_rows=2200 | clean_rows=916 | rejected_rows=1284 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-04 | rejects_by_reason={"cancelled_invoice": 14, "duplicate_row": 10, "missing_customer_id": 1256, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-05 | input_rows=2202 | clean_rows=794 | rejected_rows=1408 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-05 | rejects_by_reason={"cancelled_invoice": 27, "duplicate_row": 3, "missing_customer_id": 1375, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-06 | input_rows=1816 | clean_rows=1216 | rejected_rows=600 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-06 | rejects_by_reason={"cancelled_invoice": 21, "duplicate_row": 11, "missing_customer_id": 563, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-07 | input_rows=1940 | clean_rows=1242 | rejected_rows=698 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-07 | rejects_by_reason={"cancelled_invoice": 43, "duplicate_row": 2, "missing_customer_id": 649, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-08 | input_rows=1630 | clean_rows=776 | rejected_rows=854 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-08 | rejects_by_reason={"cancelled_invoice": 37, "duplicate_row": 1, "missing_customer_id": 809, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-10 | input_rows=820 | clean_rows=800 | rejected_rows=20 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-10 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 12, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-11 | input_rows=1515 | clean_rows=1057 | rejected_rows=458 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-11 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 7, "missing_customer_id": 422, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-12 | input_rows=1667 | clean_rows=735 | rejected_rows=932 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-12 | rejects_by_reason={"cancelled_invoice": 20, "duplicate_row": 3, "missing_customer_id": 904, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-13 | input_rows=1618 | clean_rows=1184 | rejected_rows=434 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-13 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 17, "missing_customer_id": 406, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-14 | input_rows=1734 | clean_rows=1371 | rejected_rows=363 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-14 | rejects_by_reason={"cancelled_invoice": 66, "duplicate_row": 20, "missing_customer_id": 272, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-15 | input_rows=1136 | clean_rows=708 | rejected_rows=428 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-15 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 10, "missing_customer_id": 402, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-17 | input_rows=1248 | clean_rows=1173 | rejected_rows=75 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-17 | rejects_by_reason={"cancelled_invoice": 2, "duplicate_row": 19, "missing_customer_id": 52, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-18 | input_rows=2234 | clean_rows=1168 | rejected_rows=1066 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-18 | rejects_by_reason={"cancelled_invoice": 60, "duplicate_row": 6, "missing_customer_id": 998, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-19 | input_rows=1667 | clean_rows=1474 | rejected_rows=193 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-19 | rejects_by_reason={"cancelled_invoice": 89, "duplicate_row": 7, "missing_customer_id": 90, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-20 | input_rows=2015 | clean_rows=1188 | rejected_rows=827 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-20 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 12, "missing_customer_id": 793, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-21 | input_rows=1570 | clean_rows=1291 | rejected_rows=279 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-21 | rejects_by_reason={"cancelled_invoice": 70, "duplicate_row": 18, "missing_customer_id": 186, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-22 | input_rows=1301 | clean_rows=741 | rejected_rows=560 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-22 | rejects_by_reason={"cancelled_invoice": 16, "duplicate_row": 8, "missing_customer_id": 534, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-24 | input_rows=1125 | clean_rows=1058 | rejected_rows=67 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-24 | rejects_by_reason={"cancelled_invoice": 9, "duplicate_row": 7, "missing_customer_id": 48, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-25 | input_rows=1946 | clean_rows=1055 | rejected_rows=891 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-25 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 5, "missing_customer_id": 875, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-26 | input_rows=1279 | clean_rows=838 | rejected_rows=441 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-26 | rejects_by_reason={"cancelled_invoice": 31, "duplicate_row": 1, "missing_customer_id": 405, "non_positive_unit_price": 1, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-27 | input_rows=1259 | clean_rows=834 | rejected_rows=425 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-27 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 5, "missing_customer_id": 414, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-28 | input_rows=1565 | clean_rows=1290 | rejected_rows=275 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-28 | rejects_by_reason={"cancelled_invoice": 41, "duplicate_row": 6, "missing_customer_id": 223, "non_positive_unit_price": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-29 | input_rows=1131 | clean_rows=935 | rejected_rows=196 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-29 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 4, "missing_customer_id": 180, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-31 | input_rows=1271 | clean_rows=1241 | rejected_rows=30 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-07-31 | rejects_by_reason={"cancelled_invoice": 1, "duplicate_row": 14, "missing_customer_id": 9, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-01 | input_rows=1200 | clean_rows=991 | rejected_rows=209 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-01 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 6, "missing_customer_id": 197, "non_positive_unit_price": 1, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-02 | input_rows=1369 | clean_rows=905 | rejected_rows=464 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-02 | rejects_by_reason={"cancelled_invoice": 35, "duplicate_row": 3, "missing_customer_id": 421, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-03 | input_rows=1560 | clean_rows=1321 | rejected_rows=239 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-03 | rejects_by_reason={"cancelled_invoice": 37, "duplicate_row": 14, "missing_customer_id": 187, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-04 | input_rows=1839 | clean_rows=1447 | rejected_rows=392 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-04 | rejects_by_reason={"cancelled_invoice": 47, "duplicate_row": 2, "missing_customer_id": 335, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-05 | input_rows=1455 | clean_rows=1222 | rejected_rows=233 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-05 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 23, "missing_customer_id": 197, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-07 | input_rows=541 | clean_rows=521 | rejected_rows=20 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-07 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 7, "missing_customer_id": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-08 | input_rows=1490 | clean_rows=1078 | rejected_rows=412 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-08 | rejects_by_reason={"cancelled_invoice": 33, "duplicate_row": 6, "missing_customer_id": 370, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-09 | input_rows=1119 | clean_rows=877 | rejected_rows=242 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-09 | rejects_by_reason={"cancelled_invoice": 31, "duplicate_row": 2, "missing_customer_id": 207, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-10 | input_rows=1376 | clean_rows=733 | rejected_rows=643 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-10 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 2, "missing_customer_id": 623, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-11 | input_rows=1984 | clean_rows=1409 | rejected_rows=575 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-11 | rejects_by_reason={"cancelled_invoice": 49, "duplicate_row": 6, "missing_customer_id": 515, "non_positive_unit_price": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-12 | input_rows=1122 | clean_rows=697 | rejected_rows=425 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-12 | rejects_by_reason={"cancelled_invoice": 6, "missing_customer_id": 415, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-14 | input_rows=557 | clean_rows=531 | rejected_rows=26 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-14 | rejects_by_reason={"cancelled_invoice": 19, "duplicate_row": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-15 | input_rows=926 | clean_rows=907 | rejected_rows=19 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-15 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 7, "missing_customer_id": 2, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-16 | input_rows=1035 | clean_rows=933 | rejected_rows=102 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-16 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 2, "missing_customer_id": 85, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-17 | input_rows=1666 | clean_rows=1421 | rejected_rows=245 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-17 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 11, "missing_customer_id": 217, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-18 | input_rows=1539 | clean_rows=1468 | rejected_rows=71 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-18 | rejects_by_reason={"cancelled_invoice": 47, "duplicate_row": 6, "missing_customer_id": 14, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-19 | input_rows=819 | clean_rows=802 | rejected_rows=17 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-19 | rejects_by_reason={"cancelled_invoice": 8, "duplicate_row": 1, "missing_customer_id": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-21 | input_rows=1070 | clean_rows=1028 | rejected_rows=42 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-21 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 26, "missing_customer_id": 6, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-22 | input_rows=1272 | clean_rows=1254 | rejected_rows=18 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-22 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 4, "missing_customer_id": 6, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-23 | input_rows=1458 | clean_rows=1335 | rejected_rows=123 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-23 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 4, "missing_customer_id": 92, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-24 | input_rows=1876 | clean_rows=1498 | rejected_rows=378 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-24 | rejects_by_reason={"cancelled_invoice": 54, "duplicate_row": 21, "missing_customer_id": 295, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-25 | input_rows=1342 | clean_rows=1172 | rejected_rows=170 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-25 | rejects_by_reason={"cancelled_invoice": 44, "duplicate_row": 6, "missing_customer_id": 110, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-26 | input_rows=929 | clean_rows=852 | rejected_rows=77 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-26 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 2, "missing_customer_id": 62, "non_positive_unit_price": 4, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-28 | input_rows=1200 | clean_rows=1155 | rejected_rows=45 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-28 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 41}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-30 | input_rows=3235 | clean_rows=383 | rejected_rows=2852 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-30 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 3, "missing_customer_id": 2829, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-31 | input_rows=1305 | clean_rows=743 | rejected_rows=562 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-08-31 | rejects_by_reason={"cancelled_invoice": 115, "duplicate_row": 5, "missing_customer_id": 435, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-01 | input_rows=1405 | clean_rows=1387 | rejected_rows=18 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-01 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 7, "missing_customer_id": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-02 | input_rows=2376 | clean_rows=1090 | rejected_rows=1286 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-02 | rejects_by_reason={"cancelled_invoice": 29, "duplicate_row": 14, "missing_customer_id": 1235, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-04 | input_rows=1343 | clean_rows=1282 | rejected_rows=61 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-04 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 25, "missing_customer_id": 22, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-05 | input_rows=1587 | clean_rows=1356 | rejected_rows=231 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-05 | rejects_by_reason={"cancelled_invoice": 18, "duplicate_row": 10, "missing_customer_id": 196, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-06 | input_rows=1140 | clean_rows=1030 | rejected_rows=110 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-06 | rejects_by_reason={"cancelled_invoice": 18, "duplicate_row": 8, "missing_customer_id": 79, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-07 | input_rows=2112 | clean_rows=975 | rejected_rows=1137 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-07 | rejects_by_reason={"cancelled_invoice": 32, "missing_customer_id": 1100, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-08 | input_rows=1779 | clean_rows=1381 | rejected_rows=398 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-08 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 12, "missing_customer_id": 356, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-09 | input_rows=1607 | clean_rows=1259 | rejected_rows=348 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-09 | rejects_by_reason={"cancelled_invoice": 46, "duplicate_row": 11, "missing_customer_id": 286, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-11 | input_rows=2032 | clean_rows=1965 | rejected_rows=67 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-11 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 57, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-12 | input_rows=1702 | clean_rows=1426 | rejected_rows=276 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-12 | rejects_by_reason={"cancelled_invoice": 63, "duplicate_row": 18, "missing_customer_id": 195}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-13 | input_rows=2438 | clean_rows=1879 | rejected_rows=559 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-13 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 9, "missing_customer_id": 538, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-14 | input_rows=1376 | clean_rows=1126 | rejected_rows=250 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-14 | rejects_by_reason={"cancelled_invoice": 34, "duplicate_row": 5, "missing_customer_id": 209, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-15 | input_rows=2197 | clean_rows=1583 | rejected_rows=614 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-15 | rejects_by_reason={"cancelled_invoice": 44, "duplicate_row": 8, "missing_customer_id": 555, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-16 | input_rows=1475 | clean_rows=1239 | rejected_rows=236 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-16 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 1, "missing_customer_id": 221, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-18 | input_rows=1274 | clean_rows=1250 | rejected_rows=24 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-18 | rejects_by_reason={"cancelled_invoice": 2, "duplicate_row": 21, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-19 | input_rows=1436 | clean_rows=1360 | rejected_rows=76 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-19 | rejects_by_reason={"cancelled_invoice": 43, "duplicate_row": 7, "missing_customer_id": 16, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-20 | input_rows=1718 | clean_rows=1418 | rejected_rows=300 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-20 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 23, "missing_customer_id": 265, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-21 | input_rows=3129 | clean_rows=1678 | rejected_rows=1451 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-21 | rejects_by_reason={"cancelled_invoice": 98, "duplicate_row": 6, "missing_customer_id": 1338, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-22 | input_rows=2748 | clean_rows=2418 | rejected_rows=330 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-22 | rejects_by_reason={"cancelled_invoice": 61, "duplicate_row": 10, "missing_customer_id": 243, "non_product_code": 16}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-23 | input_rows=2642 | clean_rows=1865 | rejected_rows=777 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-23 | rejects_by_reason={"cancelled_invoice": 40, "duplicate_row": 8, "missing_customer_id": 719, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-25 | input_rows=1987 | clean_rows=1925 | rejected_rows=62 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-25 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 50, "non_positive_unit_price": 1, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-26 | input_rows=1554 | clean_rows=1506 | rejected_rows=48 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-26 | rejects_by_reason={"cancelled_invoice": 22, "duplicate_row": 11, "missing_customer_id": 9, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-27 | input_rows=1897 | clean_rows=1364 | rejected_rows=533 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-27 | rejects_by_reason={"cancelled_invoice": 37, "duplicate_row": 5, "missing_customer_id": 486, "non_positive_unit_price": 1, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-28 | input_rows=2877 | clean_rows=2082 | rejected_rows=795 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-28 | rejects_by_reason={"cancelled_invoice": 45, "duplicate_row": 24, "missing_customer_id": 718, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-29 | input_rows=2508 | clean_rows=2224 | rejected_rows=284 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-29 | rejects_by_reason={"cancelled_invoice": 46, "duplicate_row": 7, "missing_customer_id": 223, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-30 | input_rows=1887 | clean_rows=1442 | rejected_rows=445 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-09-30 | rejects_by_reason={"cancelled_invoice": 40, "duplicate_row": 2, "missing_customer_id": 394, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-02 | input_rows=1429 | clean_rows=1393 | rejected_rows=36 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-02 | rejects_by_reason={"cancelled_invoice": 3, "duplicate_row": 27, "missing_customer_id": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-03 | input_rows=2296 | clean_rows=1725 | rejected_rows=571 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-03 | rejects_by_reason={"cancelled_invoice": 13, "duplicate_row": 25, "missing_customer_id": 525, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-04 | input_rows=2797 | clean_rows=2013 | rejected_rows=784 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-04 | rejects_by_reason={"cancelled_invoice": 29, "duplicate_row": 42, "missing_customer_id": 707, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-05 | input_rows=2447 | clean_rows=2114 | rejected_rows=333 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-05 | rejects_by_reason={"cancelled_invoice": 58, "duplicate_row": 36, "missing_customer_id": 233, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-06 | input_rows=3189 | clean_rows=2586 | rejected_rows=603 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-06 | rejects_by_reason={"cancelled_invoice": 227, "duplicate_row": 42, "missing_customer_id": 319, "non_positive_unit_price": 1, "non_product_code": 14}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-07 | input_rows=2426 | clean_rows=1916 | rejected_rows=510 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-07 | rejects_by_reason={"cancelled_invoice": 61, "duplicate_row": 29, "missing_customer_id": 410, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-09 | input_rows=1292 | clean_rows=1199 | rejected_rows=93 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-09 | rejects_by_reason={"cancelled_invoice": 31, "duplicate_row": 42, "missing_customer_id": 20}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-10 | input_rows=3232 | clean_rows=2682 | rejected_rows=550 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-10 | rejects_by_reason={"cancelled_invoice": 57, "duplicate_row": 35, "missing_customer_id": 449, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-11 | input_rows=2467 | clean_rows=1786 | rejected_rows=681 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-11 | rejects_by_reason={"cancelled_invoice": 44, "duplicate_row": 7, "missing_customer_id": 622, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-12 | input_rows=2193 | clean_rows=1410 | rejected_rows=783 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-12 | rejects_by_reason={"cancelled_invoice": 157, "duplicate_row": 14, "missing_customer_id": 597, "non_product_code": 15}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-13 | input_rows=2358 | clean_rows=1910 | rejected_rows=448 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-13 | rejects_by_reason={"cancelled_invoice": 46, "duplicate_row": 35, "missing_customer_id": 359, "non_positive_unit_price": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-14 | input_rows=1810 | clean_rows=1463 | rejected_rows=347 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-14 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 15, "missing_customer_id": 317, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-16 | input_rows=1254 | clean_rows=1219 | rejected_rows=35 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-16 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 27, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-17 | input_rows=2944 | clean_rows=2340 | rejected_rows=604 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-17 | rejects_by_reason={"cancelled_invoice": 39, "duplicate_row": 26, "missing_customer_id": 529, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-18 | input_rows=2908 | clean_rows=2021 | rejected_rows=887 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-18 | rejects_by_reason={"cancelled_invoice": 42, "duplicate_row": 17, "missing_customer_id": 823, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-19 | input_rows=2318 | clean_rows=1787 | rejected_rows=531 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-19 | rejects_by_reason={"cancelled_invoice": 46, "duplicate_row": 39, "missing_customer_id": 435, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-20 | input_rows=2350 | clean_rows=2247 | rejected_rows=103 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-20 | rejects_by_reason={"cancelled_invoice": 38, "duplicate_row": 48, "missing_customer_id": 10, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-21 | input_rows=1404 | clean_rows=1312 | rejected_rows=92 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-21 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 6, "missing_customer_id": 65, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-23 | input_rows=1728 | clean_rows=1671 | rejected_rows=57 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-23 | rejects_by_reason={"cancelled_invoice": 4, "duplicate_row": 51, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-24 | input_rows=2976 | clean_rows=1827 | rejected_rows=1149 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-24 | rejects_by_reason={"cancelled_invoice": 90, "duplicate_row": 22, "missing_customer_id": 1026, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-25 | input_rows=2492 | clean_rows=2050 | rejected_rows=442 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-25 | rejects_by_reason={"cancelled_invoice": 13, "duplicate_row": 25, "missing_customer_id": 399, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-26 | input_rows=1930 | clean_rows=1680 | rejected_rows=250 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-26 | rejects_by_reason={"cancelled_invoice": 16, "duplicate_row": 43, "missing_customer_id": 183, "non_positive_unit_price": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-27 | input_rows=2540 | clean_rows=2211 | rejected_rows=329 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-27 | rejects_by_reason={"cancelled_invoice": 56, "duplicate_row": 29, "missing_customer_id": 233, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-28 | input_rows=1641 | clean_rows=1395 | rejected_rows=246 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-28 | rejects_by_reason={"cancelled_invoice": 20, "duplicate_row": 17, "missing_customer_id": 204, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-30 | input_rows=2907 | clean_rows=2842 | rejected_rows=65 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-30 | rejects_by_reason={"cancelled_invoice": 6, "duplicate_row": 51, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-31 | input_rows=3414 | clean_rows=1812 | rejected_rows=1602 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-10-31 | rejects_by_reason={"cancelled_invoice": 12, "duplicate_row": 6, "missing_customer_id": 1576, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-01 | input_rows=1786 | clean_rows=1699 | rejected_rows=87 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-01 | rejects_by_reason={"cancelled_invoice": 41, "duplicate_row": 19, "missing_customer_id": 23, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-02 | input_rows=2632 | clean_rows=1731 | rejected_rows=901 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-02 | rejects_by_reason={"cancelled_invoice": 38, "duplicate_row": 26, "missing_customer_id": 835, "non_product_code": 2}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-03 | input_rows=2419 | clean_rows=1917 | rejected_rows=502 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-03 | rejects_by_reason={"cancelled_invoice": 28, "duplicate_row": 34, "missing_customer_id": 429, "non_positive_unit_price": 3, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-04 | input_rows=3011 | clean_rows=2398 | rejected_rows=613 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-04 | rejects_by_reason={"cancelled_invoice": 93, "duplicate_row": 72, "missing_customer_id": 440, "non_positive_unit_price": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-06 | input_rows=3437 | clean_rows=3333 | rejected_rows=104 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-06 | rejects_by_reason={"cancelled_invoice": 11, "duplicate_row": 83, "missing_customer_id": 3, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-07 | input_rows=2099 | clean_rows=1699 | rejected_rows=400 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-07 | rejects_by_reason={"cancelled_invoice": 41, "duplicate_row": 25, "missing_customer_id": 323, "non_positive_unit_price": 3, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-08 | input_rows=4070 | clean_rows=2242 | rejected_rows=1828 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-08 | rejects_by_reason={"cancelled_invoice": 89, "duplicate_row": 60, "missing_customer_id": 1671, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-09 | input_rows=2716 | clean_rows=2130 | rejected_rows=586 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-09 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 40, "missing_customer_id": 517, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-10 | input_rows=3275 | clean_rows=3088 | rejected_rows=187 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-10 | rejects_by_reason={"cancelled_invoice": 58, "duplicate_row": 32, "missing_customer_id": 81, "non_positive_unit_price": 2, "non_product_code": 14}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-11 | input_rows=4089 | clean_rows=2348 | rejected_rows=1741 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-11 | rejects_by_reason={"cancelled_invoice": 15, "duplicate_row": 53, "missing_customer_id": 1656, "non_product_code": 17}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-13 | input_rows=3018 | clean_rows=2683 | rejected_rows=335 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-13 | rejects_by_reason={"cancelled_invoice": 25, "duplicate_row": 48, "missing_customer_id": 261, "non_product_code": 1}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-14 | input_rows=3597 | clean_rows=2842 | rejected_rows=755 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-14 | rejects_by_reason={"cancelled_invoice": 61, "duplicate_row": 49, "missing_customer_id": 633, "non_product_code": 12}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-15 | input_rows=3445 | clean_rows=2134 | rejected_rows=1311 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-15 | rejects_by_reason={"cancelled_invoice": 25, "duplicate_row": 36, "missing_customer_id": 1240, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-16 | input_rows=4195 | clean_rows=2661 | rejected_rows=1534 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-16 | rejects_by_reason={"cancelled_invoice": 34, "duplicate_row": 65, "missing_customer_id": 1423, "non_product_code": 12}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-17 | input_rows=3621 | clean_rows=2926 | rejected_rows=695 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-17 | rejects_by_reason={"cancelled_invoice": 31, "duplicate_row": 58, "missing_customer_id": 587, "non_positive_unit_price": 1, "non_product_code": 18}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-18 | input_rows=2920 | clean_rows=2092 | rejected_rows=828 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-18 | rejects_by_reason={"cancelled_invoice": 85, "duplicate_row": 43, "missing_customer_id": 687, "non_positive_unit_price": 2, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-20 | input_rows=3334 | clean_rows=2998 | rejected_rows=336 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-20 | rejects_by_reason={"cancelled_invoice": 17, "duplicate_row": 92, "missing_customer_id": 222, "non_product_code": 5}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-21 | input_rows=2930 | clean_rows=2289 | rejected_rows=641 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-21 | rejects_by_reason={"cancelled_invoice": 37, "duplicate_row": 48, "missing_customer_id": 548, "non_positive_unit_price": 1, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-22 | input_rows=3967 | clean_rows=2740 | rejected_rows=1227 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-22 | rejects_by_reason={"cancelled_invoice": 42, "duplicate_row": 62, "missing_customer_id": 1105, "non_product_code": 18}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-23 | input_rows=3619 | clean_rows=3207 | rejected_rows=412 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-23 | rejects_by_reason={"cancelled_invoice": 52, "duplicate_row": 64, "missing_customer_id": 287, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-24 | input_rows=3766 | clean_rows=2369 | rejected_rows=1397 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-24 | rejects_by_reason={"cancelled_invoice": 52, "duplicate_row": 42, "missing_customer_id": 1293, "non_product_code": 10}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-25 | input_rows=3125 | clean_rows=1639 | rejected_rows=1486 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-25 | rejects_by_reason={"cancelled_invoice": 27, "duplicate_row": 52, "missing_customer_id": 1400, "non_positive_unit_price": 1, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-27 | input_rows=2543 | clean_rows=2344 | rejected_rows=199 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-27 | rejects_by_reason={"cancelled_invoice": 10, "duplicate_row": 114, "missing_customer_id": 72, "non_product_code": 3}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-28 | input_rows=3330 | clean_rows=2701 | rejected_rows=629 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-28 | rejects_by_reason={"cancelled_invoice": 26, "duplicate_row": 55, "missing_customer_id": 541, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-29 | input_rows=4313 | clean_rows=2636 | rejected_rows=1677 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-29 | rejects_by_reason={"cancelled_invoice": 16, "duplicate_row": 75, "missing_customer_id": 1577, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-30 | input_rows=3454 | clean_rows=2092 | rejected_rows=1362 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-11-30 | rejects_by_reason={"cancelled_invoice": 75, "duplicate_row": 16, "missing_customer_id": 1259, "non_product_code": 12}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-01 | input_rows=2901 | clean_rows=2111 | rejected_rows=790 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-01 | rejects_by_reason={"cancelled_invoice": 86, "duplicate_row": 20, "missing_customer_id": 675, "non_product_code": 9}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-02 | input_rows=2880 | clean_rows=1932 | rejected_rows=948 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-02 | rejects_by_reason={"cancelled_invoice": 39, "duplicate_row": 40, "missing_customer_id": 862, "non_product_code": 7}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-04 | input_rows=2038 | clean_rows=1879 | rejected_rows=159 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-04 | rejects_by_reason={"cancelled_invoice": 5, "duplicate_row": 56, "missing_customer_id": 92, "non_product_code": 6}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-05 | input_rows=5331 | clean_rows=3323 | rejected_rows=2008 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-05 | rejects_by_reason={"cancelled_invoice": 24, "duplicate_row": 39, "missing_customer_id": 1933, "non_product_code": 12}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-06 | input_rows=3365 | clean_rows=2492 | rejected_rows=873 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-06 | rejects_by_reason={"cancelled_invoice": 100, "duplicate_row": 51, "missing_customer_id": 711, "non_product_code": 11}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-07 | input_rows=2438 | clean_rows=2127 | rejected_rows=311 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-07 | rejects_by_reason={"cancelled_invoice": 29, "duplicate_row": 32, "missing_customer_id": 242, "non_product_code": 8}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-08 | input_rows=4940 | clean_rows=2495 | rejected_rows=2445 | format_errors=0 | output_path=/opt/project/data/curated
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | date=2011-12-08 | rejects_by_reason={"cancelled_invoice": 67, "duplicate_row": 33, "missing_customer_id": 2341, "non_product_code": 4}
+2026-10-18 07:34:39 INFO pyspark_clean | pyspark_clean | status=SUCCESS | total_days=304 | duration=23.32s
+26/10/18 07:34:39 WARN Dispatcher: Message RemoteProcessDisconnected(172.23.0.6:56508) dropped. Could not find BlockManagerMasterHeartbeat.
+26/10/18 07:34:39 WARN Dispatcher: Message RemoteProcessDisconnected(172.23.0.7:48356) dropped. Could not find BlockManagerMasterHeartbeat.
+2026-10-18 07:34:39 INFO pyspark_clean | Done: {'job': 'pyspark_clean', 'first_day': '2010-12-01', 'last_day': '2011-12-08', 'status': 'SUCCESS', 'days': 304, 'duration_seconds': 23.32, 'rows_read': 540277, 'rows_clean': 390545, 'rows_rejected': 149732, 'format_errors': 0}
+{"job": "pyspark_clean", "first_day": "2010-12-01", "last_day": "2011-12-08", "status": "SUCCESS", "days": 304, "duration_seconds": 23.32, "rows_read": 540277, "rows_clean": 390545, "rows_rejected": 149732, "format_errors": 0}
+2026-10-18 07:34:39 INFO py4j.clientserver | Closing down clientserver connection

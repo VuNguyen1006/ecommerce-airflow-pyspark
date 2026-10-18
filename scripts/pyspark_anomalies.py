@@ -113,6 +113,10 @@ def build_spark(app_name="pyspark_anomalies"):
         # Match the session used to write curated InvoiceDate/InvoiceDay.
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.showConsoleProgress", "false")
+        # Small daily batch data; use 4 shuffle partitions instead of default 200
+        .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.sql.adaptive.enabled", "true")
+        .config("spark.hadoop.fs.permissions.umask-mode", "000")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
@@ -412,6 +416,7 @@ def run(spark, days, data_root,
     The history is all available curated invoices before each processing day.
     """
     paths = data_paths(data_root)
+    start_time = datetime.now()
     summary = {"job": "pyspark_anomalies", "first_day": days[0].isoformat(),
                "last_day": days[-1].isoformat()}
     present = [d for d in days
@@ -460,27 +465,32 @@ def run(spark, days, data_root,
                 write_outputs(evaluated, paths["anomalies"], day)
                 write_metrics(paths["metrics"], day, metrics)
                 daily_metrics[day.isoformat()] = metrics
-                log.info("%s invoices=%d anomalies=%d history=%d %s", day,
-                         metrics["invoices_evaluated"], metrics["anomalies"],
-                         metrics["history_invoices"],
-                         metrics["threshold_status"])
+                log.info(
+                    "pyspark_anomalies | date=%s | invoices_evaluated=%d | anomalies=%d | statistical_flags=%d | fixed_flags=%d | output_path=%s",
+                    day, metrics["invoices_evaluated"], metrics["anomalies"],
+                    metrics["above_statistical_count"], metrics["above_fixed_count"], paths["anomalies"],
+                )
+                log.info("pyspark_anomalies | date=%s | threshold_status=%s | history_invoices=%d", day, metrics["threshold_status"], metrics["history_invoices"])
             finally:
                 evaluated.unpersist()
                 thresholds.unpersist()
     finally:
         orders.unpersist()
 
+    elapsed_seconds = round((datetime.now() - start_time).total_seconds(), 2)
     totals = {key: sum(m[key] for m in daily_metrics.values())
               for key in ("invoices_evaluated", "anomalies",
                           "above_statistical_count", "above_fixed_count")}
     summary.update(status="SUCCESS", days=len(present),
-                   skipped_days=len(missing), **totals)
+                   skipped_days=len(missing), duration_seconds=elapsed_seconds, **totals)
+    log.info("pyspark_anomalies | status=SUCCESS | total_days=%d | duration=%.2fs", len(present), elapsed_seconds)
     return EXIT_OK, summary
 
 
 def main(argv=None):
     logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(message)s")
+                        format="%(asctime)s %(levelname)s %(name)s | %(message)s",
+                        datefmt="%Y-%m-%d %H:%M:%S")
     # Avoid an INFO shutdown message from Py4J following the job summary.
     logging.getLogger("py4j").setLevel(logging.WARN)
     parser = build_arg_parser()
@@ -494,6 +504,9 @@ def main(argv=None):
             sigma_multiplier=args.sigma_multiplier,
             amount_threshold=args.amount_threshold,
             single_day=args.date is not None)
+    except Exception as exc:
+        log.exception("pyspark_anomalies encountered fatal error: %s", exc)
+        raise
     finally:
         spark.stop()
 

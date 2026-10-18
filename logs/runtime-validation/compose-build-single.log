@@ -1,0 +1,49 @@
+ Image ecommerce-airflow:2.10.5-spark3.5.5 Building 
+ Image ecommerce-airflow:2.10.5-spark3.5.5 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 726B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/apache/airflow:2.10.5-python3.11
+#3 DONE 2.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/apache/airflow:2.10.5-python3.11@sha256:b16e19f925ae0dcabaa2271b37212891ed68bf74e26c2db61f46dddd7d502937
+#5 resolve docker.io/apache/airflow:2.10.5-python3.11@sha256:b16e19f925ae0dcabaa2271b37212891ed68bf74e26c2db61f46dddd7d502937 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+#7 [2/4] RUN apt-get update     && apt-get install --no-install-recommends -y openjdk-17-jre-headless     && apt-get clean     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/4] COPY requirements.txt /requirements.txt
+#8 CACHED
+
+#9 [4/4] RUN pip install --no-cache-dir       "apache-airflow==2.10.5"       -r /requirements.txt
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:58513a48be41259d5e46772ec0cf63c3d0178ba4a301c24f4fe43eb448c97eb3 done
+#10 exporting config sha256:042be83a5993def2746e44ad0e56ee6fa502974babeb65ca75d097c38a7d3cb5 done
+#10 exporting attestation manifest sha256:f02f378b0a5c2a742ee203dd92b7aa046b3e6773e8971a9dd0310a8eaaf74fb3 0.0s done
+#10 exporting manifest list sha256:63ae7a27d709d124f50fb671d80c7a1d45627bf0880446de36e39e91734f60b1
+#10 exporting manifest list sha256:63ae7a27d709d124f50fb671d80c7a1d45627bf0880446de36e39e91734f60b1 0.0s done
+#10 naming to docker.io/library/ecommerce-airflow:2.10.5-spark3.5.5 done
+#10 unpacking to docker.io/library/ecommerce-airflow:2.10.5-spark3.5.5
+#10 unpacking to docker.io/library/ecommerce-airflow:2.10.5-spark3.5.5 3.2s done
+#10 DONE 3.4s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image ecommerce-airflow:2.10.5-spark3.5.5 Built 

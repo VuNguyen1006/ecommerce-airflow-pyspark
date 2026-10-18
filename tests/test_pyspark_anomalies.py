@@ -14,6 +14,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -360,3 +361,134 @@ def test_command_line_missing_input_exit_code(tmp_path):
     assert summary["first_day"] == DAY.isoformat()
     assert summary["last_day"] == DAY.isoformat()
     assert not (tmp_path / "audit").exists()
+
+
+# ---------------------------------------------------------------------------
+# Additional path, validation, metrics and empty-directory coverage
+# ---------------------------------------------------------------------------
+
+def line(invoice, customer, invoice_day, total="10.000", quantity=1,
+         country="United Kingdom"):
+    return (invoice, customer, country, invoice_day, quantity, Decimal(total))
+
+
+def frame(spark, rows):
+    return spark.createDataFrame(rows, SCHEMA)
+
+
+def orders(spark, rows):
+    return pa.aggregate_orders(frame(spark, rows))
+
+
+def write_feature_curated(spark, root, rows):
+    df = frame(spark, rows)
+    (df.withColumn("year", F.date_format("InvoiceDay", "yyyy"))
+     .withColumn("month", F.date_format("InvoiceDay", "MM"))
+     .withColumn("day", F.date_format("InvoiceDay", "dd"))
+     .write.mode("overwrite").partitionBy("year", "month", "day")
+     .parquet(str(root / "curated")))
+
+
+def read_anomalies(spark, root, day):
+    path = root / "audit" / "anomalies" / f"dt={day.isoformat()}"
+    return {r["InvoiceNo"]: r for r in spark.read.parquet(str(path)).collect()}
+
+
+def history():
+    return [
+        line("1", "A", date(2011, 12, 1), "10.000"),
+        line("2", "B", date(2011, 12, 2), "20.000"),
+        line("3", "C", date(2011, 12, 5), "30.000"),
+        line("4", "D", date(2011, 12, 6), "40.000"),
+    ]
+
+
+def test_paths_and_days():
+    paths = pa.data_paths("root")
+    assert paths["curated"].endswith("curated")
+    assert paths["anomalies"].endswith(os.path.join("audit", "anomalies"))
+    assert pa.curated_partition(paths["curated"], DAY).endswith(
+        os.path.join("year=2011", "month=12", "day=09"))
+    assert pa.days_between(date(2011, 12, 7), DAY) == [
+        date(2011, 12, 7), date(2011, 12, 8), DAY]
+
+
+def test_aggregate_orders_uses_exact_line_totals(spark):
+    result = {row["InvoiceNo"]: row for row in orders(spark, [
+        line("1", "A", DAY, "10.125", 2),
+        line("1", "A", DAY, "4.875", 3),
+        line("2", "B", date(2011, 12, 8), "7.000", 1),
+    ]).collect()}
+    assert result["1"]["OrderTotal"] == Decimal("15.000")
+    assert result["1"]["LineCount"] == 2
+    assert result["1"]["TotalQuantity"] == 5
+    assert result["1"]["_day_count"] == 1
+    assert result["1"]["_customer_count"] == 1
+
+
+def test_invalid_rows_and_invalid_orders_are_detected(spark):
+    good = line("1", "A", DAY)
+    assert pa.invalid_rows(frame(spark, [good])).count() == 0
+    for bad in [(None, "A", "UK", DAY, 1, Decimal("1")),
+                (" ", "A", "UK", DAY, 1, Decimal("1")),
+                ("1", None, "UK", DAY, 1, Decimal("1")),
+                ("1", "A", "UK", None, 1, Decimal("1")),
+                ("1", "A", "UK", DAY, 0, Decimal("1")),
+                ("1", "A", "UK", DAY, 1, Decimal("0"))]:
+        assert pa.invalid_rows(frame(spark, [bad])).count() == 1
+
+    spanning_customer = orders(spark, [
+        line("same", "A", DAY), line("same", "B", DAY)])
+    spanning_day = orders(spark, [
+        line("same", "A", date(2011, 12, 8)), line("same", "A", DAY)])
+    assert pa.invalid_orders(spanning_customer).count() == 1
+    assert pa.invalid_orders(spanning_day).count() == 1
+
+
+def test_metrics_cover_empty_and_flagged_invoices(spark):
+    invoice_orders = orders(spark, [
+        line("h1", "A", date(2011, 12, 7), "10.000"),
+        line("h2", "B", date(2011, 12, 8), "20.000"),
+        line("today", "C", DAY, "6000.000"),
+    ])
+    thresholds = pa.compute_thresholds(invoice_orders, DAY)
+    metrics = pa.compute_metrics(
+        pa.flag_anomalies(invoice_orders, thresholds, DAY), thresholds)
+    assert metrics["invoices_evaluated"] == 1
+    assert metrics["anomalies"] == 1
+    assert metrics["above_fixed_count"] == 1
+    assert metrics["anomaly_rate"] == 1.0
+    assert metrics["history_first_day"] == "2011-12-07"
+    assert metrics["fixed_threshold"] == "5000.000"
+
+
+def test_end_to_end_writes_flags_and_metrics(spark, tmp_path):
+    process_day = date(2011, 12, 6)
+    write_feature_curated(spark, tmp_path, history())
+    code, summary = pa.run(spark, [process_day], str(tmp_path))
+    assert code == pa.EXIT_OK
+    summary.pop("duration_seconds", None)
+    assert summary == {
+        "job": "pyspark_anomalies", "first_day": "2011-12-06",
+        "last_day": "2011-12-06", "status": "SUCCESS", "days": 1,
+        "skipped_days": 0, "invoices_evaluated": 1, "anomalies": 0,
+        "above_statistical_count": 0, "above_fixed_count": 0,
+    }
+    assert read_anomalies(spark, tmp_path, process_day) == {}
+    metrics = json.loads((tmp_path / "audit" / "dq_metrics" / "dt=2011-12-06"
+                          / "anomalies.json").read_text())
+    assert metrics["status"] == "SUCCESS"
+    assert metrics["invoices_evaluated"] == 1
+    assert metrics["history_invoices"] == 3
+
+
+def test_empty_partition_fails_the_gate(spark, tmp_path):
+    write_feature_curated(spark, tmp_path, history()[:-1])
+    # A landing process can create a partition folder before writing rows.
+    # The job must not silently report success for that empty input day.
+    (tmp_path / "curated" / "year=2011" / "month=12" / "day=06").mkdir(
+        parents=True)
+    code, summary = pa.run(spark, [date(2011, 12, 6)], str(tmp_path))
+    assert code == pa.EXIT_DQ_GATE
+    assert summary["status"] == "EMPTY_CURATED"
+    assert summary["empty_days"] == ["2011-12-06"]

@@ -1,0 +1,16 @@
+[2026-10-18T07:54:40.925+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-10-18T07:54:40.950+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: ecommerce_daily_etl.start_pipeline backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:54:40.956+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: ecommerce_daily_etl.start_pipeline backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:54:40.957+0000] {taskinstance.py:2867} INFO - Starting attempt 2 of 4
+[2026-10-18T07:54:40.977+0000] {taskinstance.py:2890} INFO - Executing <Task(EmptyOperator): start_pipeline> on 2011-12-09 00:00:00+00:00
+[2026-10-18T07:54:40.981+0000] {standard_task_runner.py:72} INFO - Started process 6478 to run task
+[2026-10-18T07:54:40.983+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'ecommerce_daily_etl', 'start_pipeline', 'backfill__2011-12-09T00:00:00+00:00', '--job-id', '11', '--pool', 'default_pool', '--raw', '--subdir', 'DAGS_FOLDER/ecommerce_etl_dag.py', '--cfg-path', '/tmp/tmp1_zylhpo']
+[2026-10-18T07:54:40.985+0000] {standard_task_runner.py:105} INFO - Job 11: Subtask start_pipeline
+[2026-10-18T07:54:41.114+0000] {task_command.py:467} INFO - Running <TaskInstance: ecommerce_daily_etl.start_pipeline backfill__2011-12-09T00:00:00+00:00 [running]> on host 3670bae2a454
+[2026-10-18T07:54:41.204+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='ecommerce_daily_etl' AIRFLOW_CTX_TASK_ID='start_pipeline' AIRFLOW_CTX_EXECUTION_DATE='2011-12-09T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='2' AIRFLOW_CTX_DAG_RUN_ID='backfill__2011-12-09T00:00:00+00:00'
+[2026-10-18T07:54:41.208+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-10-18T07:54:41.228+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-10-18T07:54:41.230+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=ecommerce_daily_etl, task_id=start_pipeline, run_id=backfill__2011-12-09T00:00:00+00:00, execution_date=20111209T000000, start_date=20261018T075440, end_date=20261018T075441
+[2026-10-18T07:54:41.317+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-10-18T07:54:41.349+0000] {taskinstance.py:3901} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-10-18T07:54:41.369+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

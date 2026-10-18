@@ -1,0 +1,69 @@
+[2026-10-18T07:54:44.270+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-10-18T07:54:44.287+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: ecommerce_daily_etl.submit_pyspark_etl backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:54:44.294+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: ecommerce_daily_etl.submit_pyspark_etl backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:54:44.295+0000] {taskinstance.py:2867} INFO - Starting attempt 2 of 4
+[2026-10-18T07:54:44.303+0000] {taskinstance.py:2890} INFO - Executing <Task(SparkSubmitOperator): submit_pyspark_etl> on 2011-12-09 00:00:00+00:00
+[2026-10-18T07:54:44.307+0000] {standard_task_runner.py:72} INFO - Started process 6487 to run task
+[2026-10-18T07:54:44.309+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'ecommerce_daily_etl', 'submit_pyspark_etl', 'backfill__2011-12-09T00:00:00+00:00', '--job-id', '14', '--pool', 'default_pool', '--raw', '--subdir', 'DAGS_FOLDER/ecommerce_etl_dag.py', '--cfg-path', '/tmp/tmpr37agmg4']
+[2026-10-18T07:54:44.311+0000] {standard_task_runner.py:105} INFO - Job 14: Subtask submit_pyspark_etl
+[2026-10-18T07:54:44.354+0000] {task_command.py:467} INFO - Running <TaskInstance: ecommerce_daily_etl.submit_pyspark_etl backfill__2011-12-09T00:00:00+00:00 [running]> on host 3670bae2a454
+[2026-10-18T07:54:44.412+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='ecommerce_daily_etl' AIRFLOW_CTX_TASK_ID='submit_pyspark_etl' AIRFLOW_CTX_EXECUTION_DATE='2011-12-09T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='2' AIRFLOW_CTX_DAG_RUN_ID='backfill__2011-12-09T00:00:00+00:00'
+[2026-10-18T07:54:44.413+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-10-18T07:54:44.437+0000] {base.py:84} INFO - Retrieving connection 'spark_default'
+[2026-10-18T07:54:44.438+0000] {spark_submit.py:474} INFO - Spark-Submit cmd: spark-submit --master spark://spark-master:7077 --conf spark.cores.max=2 --conf spark.executor.cores=1 --conf spark.executor.memory=512m --conf spark.sql.shuffle.partitions=4 --conf spark.sql.adaptive.enabled=true --conf spark.hadoop.fs.permissions.umask-mode=000 --name ecommerce-clean-20111209 --deploy-mode client /opt/project/scripts/pyspark_clean.py --date 2011-12-09 --data-root /opt/project/data
+[2026-10-18T07:54:44.486+0000] {spark_submit.py:644} INFO - /home/airflow/.local/lib/python3.11/site-packages/pyspark/bin/load-spark-env.sh: line 68: ps: command not found
+[2026-10-18T07:54:46.343+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkContext: Running Spark version 3.5.5
+[2026-10-18T07:54:46.345+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkContext: OS info Linux, 6.18.40.1-microsoft-standard-WSL2, amd64
+[2026-10-18T07:54:46.345+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkContext: Java version 17.0.20.1
+[2026-10-18T07:54:46.379+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[2026-10-18T07:54:46.437+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO ResourceUtils: ==============================================================
+[2026-10-18T07:54:46.438+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO ResourceUtils: No custom resources configured for spark.driver.
+[2026-10-18T07:54:46.439+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO ResourceUtils: ==============================================================
+[2026-10-18T07:54:46.439+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkContext: Submitted application: pyspark_clean
+[2026-10-18T07:54:46.452+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 512, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+[2026-10-18T07:54:46.457+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+[2026-10-18T07:54:46.459+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO ResourceProfileManager: Added ResourceProfile id: 0
+[2026-10-18T07:54:46.491+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SecurityManager: Changing view acls to: airflow
+[2026-10-18T07:54:46.492+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SecurityManager: Changing modify acls to: airflow
+[2026-10-18T07:54:46.493+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SecurityManager: Changing view acls groups to:
+[2026-10-18T07:54:46.494+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SecurityManager: Changing modify acls groups to:
+[2026-10-18T07:54:46.494+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: airflow; groups with view permissions: EMPTY; users with modify permissions: airflow; groups with modify permissions: EMPTY
+[2026-10-18T07:54:46.641+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO Utils: Successfully started service 'sparkDriver' on port 42117.
+[2026-10-18T07:54:46.673+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkEnv: Registering MapOutputTracker
+[2026-10-18T07:54:46.709+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkEnv: Registering BlockManagerMaster
+[2026-10-18T07:54:46.724+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+[2026-10-18T07:54:46.725+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+[2026-10-18T07:54:46.728+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+[2026-10-18T07:54:46.744+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-24184fb0-e8d7-4a22-bd55-f21a57a43b6d
+[2026-10-18T07:54:46.756+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+[2026-10-18T07:54:46.767+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO SparkEnv: Registering OutputCommitCoordinator
+[2026-10-18T07:54:46.864+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+[2026-10-18T07:54:46.907+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+[2026-10-18T07:54:46.986+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:46 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+[2026-10-18T07:54:47.014+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO TransportClientFactory: Successfully created connection to spark-master/172.23.0.4:7077 after 16 ms (0 ms spent in bootstraps)
+[2026-10-18T07:54:47.090+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261018075447-0004
+[2026-10-18T07:54:47.094+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261018075447-0004/0 on worker-20261018073128-172.23.0.7-33109 (172.23.0.7:33109) with 1 core(s)
+[2026-10-18T07:54:47.096+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneSchedulerBackend: Granted executor ID app-20261018075447-0004/0 on hostPort 172.23.0.7:33109 with 1 core(s), 512.0 MiB RAM
+[2026-10-18T07:54:47.098+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261018075447-0004/1 on worker-20261018073128-172.23.0.6-41909 (172.23.0.6:41909) with 1 core(s)
+[2026-10-18T07:54:47.099+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneSchedulerBackend: Granted executor ID app-20261018075447-0004/1 on hostPort 172.23.0.6:41909 with 1 core(s), 512.0 MiB RAM
+[2026-10-18T07:54:47.101+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41275.
+[2026-10-18T07:54:47.102+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO NettyBlockTransferService: Server created on 3670bae2a454:41275
+[2026-10-18T07:54:47.103+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+[2026-10-18T07:54:47.107+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 3670bae2a454, 41275, None)
+[2026-10-18T07:54:47.110+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO BlockManagerMasterEndpoint: Registering block manager 3670bae2a454:41275 with 434.4 MiB RAM, BlockManagerId(driver, 3670bae2a454, 41275, None)
+[2026-10-18T07:54:47.111+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 3670bae2a454, 41275, None)
+[2026-10-18T07:54:47.112+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 3670bae2a454, 41275, None)
+[2026-10-18T07:54:47.170+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261018075447-0004/1 is now RUNNING
+[2026-10-18T07:54:47.172+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261018075447-0004/0 is now RUNNING
+[2026-10-18T07:54:47.252+0000] {spark_submit.py:644} INFO - 26/10/18 07:54:47 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+[2026-10-18T07:54:56.104+0000] {spark_submit.py:644} INFO - 2026-10-18 07:54:56 INFO pyspark_clean | pyspark_clean | date=2011-12-09 | input_rows=1632 | clean_rows=605 | rejected_rows=1027 | format_errors=0 | output_path=/opt/project/data/curated
+[2026-10-18T07:54:56.106+0000] {spark_submit.py:644} INFO - 2026-10-18 07:54:56 INFO pyspark_clean | pyspark_clean | date=2011-12-09 | rejects_by_reason={"cancelled_invoice": 7, "duplicate_row": 7, "missing_customer_id": 1008, "non_product_code": 5}
+[2026-10-18T07:54:56.107+0000] {spark_submit.py:644} INFO - 2026-10-18 07:54:56 INFO pyspark_clean | pyspark_clean | status=SUCCESS | total_days=1 | duration=8.69s
+[2026-10-18T07:54:56.279+0000] {spark_submit.py:644} INFO - 2026-10-18 07:54:56 INFO pyspark_clean | Done: {'job': 'pyspark_clean', 'first_day': '2011-12-09', 'last_day': '2011-12-09', 'status': 'SUCCESS', 'days': 1, 'duration_seconds': 8.69, 'rows_read': 1632, 'rows_clean': 605, 'rows_rejected': 1027, 'format_errors': 0}
+[2026-10-18T07:54:56.281+0000] {spark_submit.py:644} INFO - {"job": "pyspark_clean", "first_day": "2011-12-09", "last_day": "2011-12-09", "status": "SUCCESS", "days": 1, "duration_seconds": 8.69, "rows_read": 1632, "rows_clean": 605, "rows_rejected": 1027, "format_errors": 0}
+[2026-10-18T07:54:56.282+0000] {spark_submit.py:644} INFO - 2026-10-18 07:54:56 INFO py4j.clientserver | Closing down clientserver connection
+[2026-10-18T07:54:56.357+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-10-18T07:54:56.358+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=ecommerce_daily_etl, task_id=submit_pyspark_etl, run_id=backfill__2011-12-09T00:00:00+00:00, execution_date=20111209T000000, start_date=20261018T075444, end_date=20261018T075456
+[2026-10-18T07:54:56.431+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-10-18T07:54:56.459+0000] {taskinstance.py:3901} INFO - 2 downstream tasks scheduled from follow-on schedule check
+[2026-10-18T07:54:56.461+0000] {local_task_job_runner.py:245} INFO - ::endgroup::
