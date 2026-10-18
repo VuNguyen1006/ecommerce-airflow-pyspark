@@ -1,0 +1,68 @@
+{
+  "clean": {
+    "job": "pyspark_clean",
+    "date": "2011-12-09",
+    "status": "SUCCESS",
+    "rows_read": 1632,
+    "rows_clean": 605,
+    "rows_rejected": 1027,
+    "reject_rate": 0.6293,
+    "format_errors": 0,
+    "format_error_rate": 0.0,
+    "rejected_by_reason": {
+      "cancelled_invoice": 7,
+      "duplicate_row": 7,
+      "missing_customer_id": 1008,
+      "non_product_code": 5
+    },
+    "clean_invoices": 41,
+    "clean_customers": 35,
+    "clean_revenue": 184170.66,
+    "max_format_error_rate": 0.01,
+    "max_reject_rate": 0.95,
+    "keep_non_product": false,
+    "written_at": "2026-10-18T07:35:29"
+  },
+  "rfm": {
+    "job": "pyspark_rfm",
+    "date": "2011-12-09",
+    "status": "SUCCESS",
+    "customers": 4334,
+    "invoices": 18402,
+    "revenue": 8737227.64,
+    "high_value_customers": 1497,
+    "inactive_customers": 1449,
+    "inactive_days": 90,
+    "avg_recency_days": 92.23,
+    "customers_by_segment": {
+      "Champions": 1227,
+      "Loyal": 387,
+      "New or Promising": 238,
+      "At Risk": 756,
+      "Lost": 968,
+      "Needs Attention": 758
+    },
+    "written_at": "2026-10-18T07:35:44"
+  },
+  "anomalies": {
+    "job": "pyspark_anomalies",
+    "date": "2011-12-09",
+    "status": "SUCCESS",
+    "invoices_evaluated": 41,
+    "anomalies": 1,
+    "above_statistical_count": 1,
+    "above_fixed_count": 1,
+    "history_invoices": 18361,
+    "history_first_day": "2010-12-01",
+    "history_last_day": "2011-12-08",
+    "history_mean": 465.82740482544506,
+    "history_stddev": 1134.4399578851228,
+    "threshold_status": "READY",
+    "sigma_multiplier": 3.0,
+    "statistical_threshold": 3869.147278480814,
+    "fixed_threshold": "5000.000",
+    "currency": "GBP",
+    "anomaly_rate": 0.0244,
+    "written_at": "2026-10-18T07:35:46"
+  }
+}

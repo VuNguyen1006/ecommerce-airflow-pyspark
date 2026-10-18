@@ -66,6 +66,10 @@ Data quality and summary JSON metrics are written to `/opt/project/data/audit/dq
 
 Step-by-step setup and troubleshooting guide: [SETUP.md](docs/SETUP.md). Operational runbook, backup, and backfills: [RUNBOOK.md](docs/RUNBOOK.md). Business logic and acceptance criteria: [REPORT.md](docs/REPORT.md).
 
+## Recorded Execution Evidence
+
+The historical backfill for **2011-12-09** completed with **7/7 successful tasks**, and the full test suite passed **111 tests**. The [evidence folder](docs/evidence/README.md) contains the Airflow Graph View screenshot, execution log, test output, and a concise results summary.
+
 ## Operational Principles
 
 - Every Spark job takes `--date YYYY-MM-DD --data-root /opt/project/data` inside containers.

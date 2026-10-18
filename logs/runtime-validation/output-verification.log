@@ -1,0 +1,86 @@
+/home/airflow/.local/lib/python3.11/site-packages/pyspark/bin/load-spark-env.sh: line 68: ps: command not found
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/18 07:36:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+PARALLEL_TASK compute_rfm_metrics 2026-10-18T07:35:30.404882+00:00 2026-10-18T07:35:44.570200+00:00
+PARALLEL_TASK detect_anomalies 2026-10-18T07:35:30.404932+00:00 2026-10-18T07:35:46.927617+00:00
+{
+  "curated_history": {
+    "rows": 391150,
+    "columns": [
+      "InvoiceNo",
+      "StockCode",
+      "Description",
+      "Quantity",
+      "InvoiceDate",
+      "InvoiceDay",
+      "UnitPrice",
+      "LineTotal",
+      "CustomerID",
+      "Country",
+      "year",
+      "month",
+      "day"
+    ]
+  },
+  "curated_demo": {
+    "rows": 605,
+    "columns": [
+      "InvoiceNo",
+      "StockCode",
+      "Description",
+      "Quantity",
+      "InvoiceDate",
+      "InvoiceDay",
+      "UnitPrice",
+      "LineTotal",
+      "CustomerID",
+      "Country"
+    ]
+  },
+  "rfm": {
+    "rows": 4334,
+    "columns": [
+      "CustomerID",
+      "snapshot_date",
+      "last_invoice_day",
+      "Recency",
+      "Frequency",
+      "Monetary",
+      "r_score",
+      "f_score",
+      "m_score",
+      "rfm_score",
+      "segment",
+      "is_high_value",
+      "is_inactive",
+      "currency"
+    ]
+  },
+  "anomalies": {
+    "rows": 1,
+    "columns": [
+      "InvoiceNo",
+      "CustomerID",
+      "Country",
+      "InvoiceDay",
+      "LineCount",
+      "TotalQuantity",
+      "OrderTotal",
+      "history_invoices",
+      "history_first_day",
+      "history_last_day",
+      "history_mean",
+      "history_stddev",
+      "threshold_status",
+      "sigma_multiplier",
+      "statistical_threshold",
+      "fixed_threshold",
+      "above_statistical_threshold",
+      "above_fixed_threshold",
+      "anomaly_reason",
+      "currency"
+    ]
+  },
+  "task_count": 7
+}

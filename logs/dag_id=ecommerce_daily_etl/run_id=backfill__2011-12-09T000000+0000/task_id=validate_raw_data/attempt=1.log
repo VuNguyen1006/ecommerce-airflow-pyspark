@@ -1,0 +1,18 @@
+[2026-10-18T07:35:18.981+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-10-18T07:35:19.001+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: ecommerce_daily_etl.validate_raw_data backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:35:19.008+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: ecommerce_daily_etl.validate_raw_data backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:35:19.009+0000] {taskinstance.py:2867} INFO - Starting attempt 1 of 3
+[2026-10-18T07:35:19.019+0000] {taskinstance.py:2890} INFO - Executing <Task(PythonOperator): validate_raw_data> on 2011-12-09 00:00:00+00:00
+[2026-10-18T07:35:19.023+0000] {standard_task_runner.py:72} INFO - Started process 4657 to run task
+[2026-10-18T07:35:19.026+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'ecommerce_daily_etl', 'validate_raw_data', 'backfill__2011-12-09T00:00:00+00:00', '--job-id', '5', '--pool', 'default_pool', '--raw', '--subdir', 'DAGS_FOLDER/ecommerce_etl_dag.py', '--cfg-path', '/tmp/tmppw3k_68c']
+[2026-10-18T07:35:19.027+0000] {standard_task_runner.py:105} INFO - Job 5: Subtask validate_raw_data
+[2026-10-18T07:35:19.066+0000] {task_command.py:467} INFO - Running <TaskInstance: ecommerce_daily_etl.validate_raw_data backfill__2011-12-09T00:00:00+00:00 [running]> on host 3670bae2a454
+[2026-10-18T07:35:19.123+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='ecommerce_daily_etl' AIRFLOW_CTX_TASK_ID='validate_raw_data' AIRFLOW_CTX_EXECUTION_DATE='2011-12-09T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='backfill__2011-12-09T00:00:00+00:00'
+[2026-10-18T07:35:19.125+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-10-18T07:35:19.133+0000] {ecommerce_etl_dag.py:98} INFO - Raw validation succeeded | date=2011-12-09 | file=transactions.csv | size_bytes=132678 | path=/opt/project/data/raw/dt=2011-12-09/transactions.csv
+[2026-10-18T07:35:19.133+0000] {python.py:240} INFO - Done. Returned value was: {'status': 'READY', 'date': '2011-12-09', 'filename': 'transactions.csv', 'path': '/opt/project/data/raw/dt=2011-12-09/transactions.csv', 'size_bytes': 132678}
+[2026-10-18T07:35:19.153+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-10-18T07:35:19.154+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=ecommerce_daily_etl, task_id=validate_raw_data, run_id=backfill__2011-12-09T00:00:00+00:00, execution_date=20111209T000000, start_date=20261018T073519, end_date=20261018T073519
+[2026-10-18T07:35:19.199+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-10-18T07:35:19.219+0000] {taskinstance.py:3901} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-10-18T07:35:19.222+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

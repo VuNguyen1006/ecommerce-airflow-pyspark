@@ -208,7 +208,19 @@ The codebase is backed by automated tests under `tests/`:
 | Test Suite | Target | Scope | Verification Outcome |
 | --- | --- | --- | --- |
 | `test_split_raw_by_day.py` | `split_raw_by_day.py` | CSV parsing, BOM handling, leap years, non-trading days | 14 passed |
-| `test_pyspark_clean.py` | `pyspark_clean.py` | Schema enforcement, 13 reject reasons, DQ gate exit codes | Passed |
-| `test_pyspark_rfm.py` | `pyspark_rfm.py` | Cumulative distribution, segment definitions, inactive flags | Passed |
-| `test_pyspark_anomalies.py` | `pyspark_anomalies.py` | Pre-snapshot historical baseline, 3-sigma thresholds | Passed |
-| `test_dag_structure.py` | `ecommerce_etl_dag.py` | Task IDs, dependencies, FileSensor, SLA, retries, timeouts | Passed |
+| `test_pyspark_clean.py` | `pyspark_clean.py` | Parsing, rejection rules, DQ gate, output and CLI checks | 51 passed |
+| `test_pyspark_rfm.py` | `pyspark_rfm.py` | Cumulative distribution, segment definitions, inactive flags | 26 passed |
+| `test_pyspark_anomalies.py` | `pyspark_anomalies.py` | Pre-snapshot historical baseline, 3-sigma thresholds | 17 passed |
+| `test_dag_structure.py` | `ecommerce_etl_dag.py` | Task dependencies, Spark connection, logical date, run settings | 3 passed |
+
+### 6.1 Recorded Execution Evidence
+
+On 2026-10-18, the Docker environment ran the complete test suite: **111 passed**, with zero failures or errors. A historical Airflow backfill for logical date **2011-12-09** then completed in **32.18 seconds**, with **all seven tasks successful** and no failed or skipped tasks. RFM and anomaly detection ran concurrently after cleaning.
+
+![Airflow Graph View showing the successful 2011-12-09 backfill](evidence/airflow-dag-success-2011-12-09-hd.png)
+
+The screenshot uses Airflow's Left -> Right graph layout. Green borders and status markers indicate success. The logical date refers to the historical data partition, while the validation date is the actual execution date.
+
+The run produced **605 clean rows** for the demo day, an RFM snapshot covering **4,334 customers**, and **one flagged invoice**. The output Parquet datasets were read back and their row counts checked against the job metrics.
+
+See the [execution evidence index](evidence/README.md) for the run ID, environment, and verified output summary. The submitted evidence consists of the screenshot above, the [Airflow execution log](evidence/dag-run.log), and the [test console output](evidence/pytest.log). A [runtime log snapshot](../logs/README.md) includes the additional diagnostics and the subsequent successful rerun.

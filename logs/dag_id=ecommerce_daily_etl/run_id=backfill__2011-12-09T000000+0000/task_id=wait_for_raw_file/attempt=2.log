@@ -1,0 +1,23 @@
+[2026-10-18T07:54:42.168+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-10-18T07:54:42.249+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: ecommerce_daily_etl.wait_for_raw_file backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:54:42.255+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: ecommerce_daily_etl.wait_for_raw_file backfill__2011-12-09T00:00:00+00:00 [queued]>
+[2026-10-18T07:54:42.256+0000] {taskinstance.py:2867} INFO - Starting attempt 2 of 4
+[2026-10-18T07:54:42.281+0000] {taskinstance.py:2890} INFO - Executing <Task(FileSensor): wait_for_raw_file> on 2011-12-09 00:00:00+00:00
+[2026-10-18T07:54:42.290+0000] {standard_task_runner.py:72} INFO - Started process 6481 to run task
+[2026-10-18T07:54:42.293+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'ecommerce_daily_etl', 'wait_for_raw_file', 'backfill__2011-12-09T00:00:00+00:00', '--job-id', '12', '--pool', 'default_pool', '--raw', '--subdir', 'DAGS_FOLDER/ecommerce_etl_dag.py', '--cfg-path', '/tmp/tmpw6bszg6i']
+[2026-10-18T07:54:42.296+0000] {standard_task_runner.py:105} INFO - Job 12: Subtask wait_for_raw_file
+[2026-10-18T07:54:42.440+0000] {task_command.py:467} INFO - Running <TaskInstance: ecommerce_daily_etl.wait_for_raw_file backfill__2011-12-09T00:00:00+00:00 [running]> on host 3670bae2a454
+[2026-10-18T07:54:42.539+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='ecommerce_daily_etl' AIRFLOW_CTX_TASK_ID='wait_for_raw_file' AIRFLOW_CTX_EXECUTION_DATE='2011-12-09T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='2' AIRFLOW_CTX_DAG_RUN_ID='backfill__2011-12-09T00:00:00+00:00'
+[2026-10-18T07:54:42.542+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-10-18T07:54:42.551+0000] {baseoperator.py:423} WARNING - FileSensor.execute cannot be called outside TaskInstance!
+[2026-10-18T07:54:42.578+0000] {base.py:84} INFO - Retrieving connection 'fs_default'
+[2026-10-18T07:54:42.580+0000] {filesystem.py:109} INFO - Poking for file /opt/project/data/raw/dt=2011-12-09/transactions.csv
+[2026-10-18T07:54:42.581+0000] {filesystem.py:113} INFO - Found File /opt/project/data/raw/dt=2011-12-09/transactions.csv last modified: 20261018072735
+[2026-10-18T07:54:42.582+0000] {base.py:339} INFO - Success criteria met. Exiting.
+[2026-10-18T07:54:42.583+0000] {filesystem.py:109} INFO - Poking for file /opt/project/data/raw/dt=2011-12-09/transactions.csv
+[2026-10-18T07:54:42.584+0000] {filesystem.py:113} INFO - Found File /opt/project/data/raw/dt=2011-12-09/transactions.csv last modified: 20261018072735
+[2026-10-18T07:54:42.593+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-10-18T07:54:42.593+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=ecommerce_daily_etl, task_id=wait_for_raw_file, run_id=backfill__2011-12-09T00:00:00+00:00, execution_date=20111209T000000, start_date=20261018T075442, end_date=20261018T075442
+[2026-10-18T07:54:42.668+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-10-18T07:54:42.689+0000] {taskinstance.py:3901} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-10-18T07:54:42.716+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

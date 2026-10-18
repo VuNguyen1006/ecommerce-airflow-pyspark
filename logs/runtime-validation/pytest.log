@@ -1,0 +1,15 @@
+........................................................................ [ 64%]
+.......................................                                  [100%]
+=============================== warnings summary ===============================
+project/tests/test_dag_structure.py::test_expected_tasks_and_dependencies
+  /home/airflow/.local/lib/python3.11/site-packages/openlineage/client/run.py:10: DeprecationWarning: This module is deprecated. Please use `openlineage.client.facet_v2`.
+    from openlineage.client.facet import NominalTimeRunFacet, ParentRunFacet
+
+project/tests/test_dag_structure.py::test_expected_tasks_and_dependencies
+  /home/airflow/.local/lib/python3.11/site-packages/openlineage/client/filter.py:10: DeprecationWarning: This module is deprecated. Please use `openlineage.client.event_v2`.
+    from openlineage.client.run import RunEvent
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /opt/airflow/logs/runtime-validation/pytest-results.xml --
+111 passed, 2 warnings in 73.93s (0:01:13)
+Closing down clientserver connection
