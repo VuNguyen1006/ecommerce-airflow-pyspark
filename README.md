@@ -64,7 +64,7 @@ Data quality and summary JSON metrics are written to `/opt/project/data/audit/dq
    The `data-bootstrap` container copies seeds into the shared `pipeline_data` volume.
 5. Access the Airflow UI at `http://localhost:8080` (credentials in `.env`), unpause and trigger `ecommerce_daily_etl`.
 
-Step-by-step setup and troubleshooting guide: [SETUP.md](docs/SETUP.md). Operational runbook, backup, and backfills: [RUNBOOK.md](docs/RUNBOOK.md). Business logic and acceptance criteria: [REPORT.md](docs/REPORT.md).
+Step-by-step setup and troubleshooting guide: [SETUP.md](docs/SETUP.md). Operational runbook, backup, and backfills: [RUNBOOK.md](docs/RUNBOOK.md). Business logic and acceptance criteria: [REPORT.md](docs/REPORT.md). The complete LaTeX project report and its build instructions are under [latex/](latex/README.md); the repository-level technical call chain is documented in [DES.md](DES.md).
 
 ## Recorded Execution Evidence
 

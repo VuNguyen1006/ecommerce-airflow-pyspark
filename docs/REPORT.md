@@ -73,7 +73,7 @@ The storage structure follows the **Medallion / Layered Data Architecture**:
 - **Design Decision:** No data cleansing or filtering is performed at this stage. Raw landing partitions preserve original fidelity. Days without transactions produce no folder.
 
 ### 3.2 Step 1: Pre-execution Validation & Sensing
-- **Sensor Polling (`wait_for_raw_file`):** Uses Airflow's `FileSensor` in `reschedule` mode (`poke_interval=10s`, `timeout=60s`, `soft_fail=True`). If the partition does not exist (e.g. non-trading Saturday), the sensor softly skips without consuming compute slots.
+- **Sensor Polling (`wait_for_raw_file`):** Uses Airflow's `FileSensor` in `reschedule` mode (`poke_interval=15s`, `timeout=100s`, `soft_fail=True`). If the partition does not exist (e.g. non-trading Saturday), the sensor softly skips without consuming compute slots.
 - **Integrity Validation (`validate_raw_data`):** Validates that the file is non-empty, verifies the exact 8-column header matches `RAW_HEADER`, and checks that data rows exist. Pushes file metadata (`filename`, `size_bytes`, `path`) to **XCom** for downstream reporting.
 
 ### 3.3 Step 2: Data Cleaning & Curation (`pyspark_clean.py`)
@@ -169,7 +169,7 @@ graph TD
 | Task ID | Operator Class | Resource Allocation | Trigger Rule / Retries | Responsibility |
 | --- | --- | --- | --- | --- |
 | `start_pipeline` | `EmptyOperator` | Minimal | Default / 2 retries | Logical entry point for the daily run. |
-| `wait_for_raw_file` | `FileSensor` | `reschedule` mode | `soft_fail=True` / 2 retries | Polls for `/opt/project/data/raw/dt={{ ds }}/transactions.csv` (`poke_interval: 10s`, `timeout: 60s`). |
+| `wait_for_raw_file` | `FileSensor` | `reschedule` mode | `soft_fail=True` / 2 retries | Polls for `/opt/project/data/raw/dt={{ ds }}/transactions.csv` (`poke_interval: 15s`, `timeout: 100s`). |
 | `validate_raw_data` | `PythonOperator` | Python runtime | Default / 2 retries | Verifies file size, header schema, and rows; pushes metadata dict to XCom. |
 | `submit_pyspark_etl` | `SparkSubmitOperator` | 2 cores max, 512 MB RAM | Default / 2 retries | Executes `pyspark_clean.py`, enforces schema, writes Silver Parquet and rejects. |
 | `compute_rfm_metrics` | `SparkSubmitOperator` | 1 core max, 512 MB RAM | Default / 2 retries | Concurrently runs `pyspark_rfm.py`, calculates customer scores & segments. |
@@ -213,7 +213,7 @@ The codebase is backed by automated tests under `tests/`:
 | `test_pyspark_anomalies.py` | `pyspark_anomalies.py` | Pre-snapshot historical baseline, 3-sigma thresholds | 17 passed |
 | `test_dag_structure.py` | `ecommerce_etl_dag.py` | Task dependencies, Spark connection, logical date, run settings | 3 passed |
 
-### 6.1 Recorded Execution Evidence
+### 6.1 Canonical Recorded Execution Evidence
 
 On 2026-10-18, the Docker environment ran the complete test suite: **111 passed**, with zero failures or errors. A historical Airflow backfill for logical date **2011-12-09** then completed in **32.18 seconds**, with **all seven tasks successful** and no failed or skipped tasks. RFM and anomaly detection ran concurrently after cleaning.
 
@@ -221,6 +221,47 @@ On 2026-10-18, the Docker environment ran the complete test suite: **111 passed*
 
 The screenshot uses Airflow's Left -> Right graph layout. Green borders and status markers indicate success. The logical date refers to the historical data partition, while the validation date is the actual execution date.
 
-The run produced **605 clean rows** for the demo day, an RFM snapshot covering **4,334 customers**, and **one flagged invoice**. The output Parquet datasets were read back and their row counts checked against the job metrics.
+The run produced **605 clean rows** from 1,632 raw rows. The complete curated history contained **391,150 rows**, the RFM snapshot covered **4,334 customers**, and the anomaly job flagged **one invoice**. The output Parquet datasets were read back and their row counts and schemas were checked against the job metrics.
 
 See the [execution evidence index](evidence/README.md) for the run ID, environment, and verified output summary. The submitted evidence consists of the screenshot above, the [Airflow execution log](evidence/dag-run.log), and the [test console output](evidence/pytest.log). A [runtime log snapshot](../logs/README.md) includes the additional diagnostics and the subsequent successful rerun.
+
+### 6.2 Supplementary History-Aware Backfill Experiment
+
+The following evidence was recorded on 2026-10-17 with Airflow 2.10.5 and
+Spark 3.5.5 on Docker Desktop:
+
+- Automated suite: **111 passed**, with two non-blocking OpenLineage
+  deprecation warnings.
+- Initial DagRun `manual__20111208_full_v1`: all seven tasks succeeded.
+- RFM and anomaly initially started at 13:31:21 UTC and overlapped for about
+  17 seconds, proving concurrent dispatch after cleaning.
+- Backfill 2011-12-01 through 2011-12-07 completed with seven successful
+  DagRuns, zero failed/deadlocked tasks, and an expected no-data skip on
+  2011-12-03.
+- Six data days produced curated, RFM and anomaly partitions; together with the
+  existing 2011-12-08 run, partitions exist for 01, 02, 04, 05, 06, 07 and 08.
+- Only `compute_rfm_metrics`, `detect_anomalies` and `notify_completion`
+  were cleared for 2011-12-08. RFM and anomaly restarted together at
+  17:00:49.989 UTC and both succeeded.
+
+The history-aware 2011-12-08 metrics were:
+
+| Metric | Before history | After backfill |
+| --- | ---: | ---: |
+| RFM customers | 105 | 590 |
+| RFM invoices | 113 | 735 |
+| RFM revenue (GBP) | 50,090.70 | 328,057.42 |
+| Average recency (days) | 0.00 | 3.02 |
+| RFM segments | Champions: 105 | Champions: 291; Loyal: 94; At Risk: 205 |
+| Anomaly history invoices | 0 | 622 |
+| Threshold status | INSUFFICIENT_HISTORY | READY |
+| Statistical threshold (GBP) | unavailable | 2,849.42089074024 |
+| Anomalies on 2011-12-08 | 1 | 2 |
+
+The two final anomaly rows were invoice 581457 (GBP 10,363.82, above both
+statistical and fixed thresholds) and invoice 581375 (GBP 3,599.40, above the
+statistical threshold). This demonstrates that historical backfill materially
+changes the analytics while leaving the 2011-12-08 cleaned partition unchanged.
+
+The reproducible procedure is documented in
+[SETUP.md](SETUP.md#example-4a-reproduce-the-history-aware-rfm-and-anomaly-experiment).

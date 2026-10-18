@@ -164,19 +164,15 @@ docker compose exec airflow-scheduler airflow tasks states-for-dag-run `
 
 > [!TIP]
 > **Re-running an already triggered date (`DagRunAlreadyExists`):**
-> If you trigger a date that has already been executed, Airflow throws `DagRunAlreadyExists` because the default run ID (`manual__YYYY-MM-DD...`) already exists in the metadata database. To re-run, either:
-> 1. Supply a unique custom run ID using `-r`:
->    ```powershell
->    docker compose exec airflow-scheduler airflow dags trigger `
->      -e 2011-12-09T00:00:00+00:00 `
->      -r "manual__2011-12-09_retry1" `
->      ecommerce_daily_etl
->    ```
-> 2. Or reset and re-execute the existing run using `airflow tasks clear`:
+> Airflow enforces uniqueness for both the run ID and the logical date. A different
+> `-r` value does not allow a second DagRun for the same logical date. To rerun the
+> same partition, reset the existing task instances:
 >    ```powershell
 >    docker compose exec airflow-scheduler airflow tasks clear `
 >      -s 2011-12-09 -e 2011-12-09 -y ecommerce_daily_etl
 >    ```
+> Use a custom `-r` only when the logical date has not been used before and a
+> stable, human-readable run ID is useful for the experiment.
 
 ### Example 2: Trigger via Airflow Web UI
 1. Open browser at `http://localhost:8080` (login with `admin` / `.env` password).
@@ -214,6 +210,77 @@ docker compose exec airflow-scheduler airflow dags backfill `
   --start-date 2011-12-01 `
   --end-date 2011-12-09
 ```
+
+### Example 4A: Reproduce the History-Aware RFM and Anomaly Experiment
+
+Use a fresh project deployment (new PostgreSQL and `pipeline_data` volumes) if
+the exact before/after metrics are required. On a shared or existing environment,
+do not delete volumes; record the existing DagRuns and use an operator-approved
+isolated clone instead.
+
+Prepare the raw window and start the stack:
+
+```powershell
+python scripts/split_raw_by_day.py --input data/data.csv --output data/raw `
+  --start-date 2011-12-01 --end-date 2011-12-08
+docker compose up -d --build
+docker compose exec airflow-scheduler airflow dags unpause ecommerce_daily_etl
+```
+
+First run 2011-12-08 without curated history:
+
+```powershell
+docker compose exec airflow-scheduler airflow dags trigger `
+  -e 2011-12-08T00:00:00+00:00 `
+  -r manual__20111208_baseline `
+  ecommerce_daily_etl
+
+docker compose exec airflow-scheduler airflow tasks states-for-dag-run `
+  ecommerce_daily_etl manual__20111208_baseline
+```
+
+Backfill the preceding dates in chronological order. The missing raw partition
+for 2011-12-03 is expected to be skipped.
+
+```powershell
+docker compose exec airflow-scheduler airflow dags backfill `
+  ecommerce_daily_etl `
+  --start-date 2011-12-01 `
+  --end-date 2011-12-07
+```
+
+Rerun only the two analytics branches and their summary for 2011-12-08. Cleaning
+is intentionally left untouched so the experiment demonstrates recomputation
+from newly available history:
+
+```powershell
+docker compose exec airflow-scheduler airflow tasks clear `
+  -s 2011-12-08 -e 2011-12-08 `
+  -t "^(compute_rfm_metrics|detect_anomalies|notify_completion)$" `
+  -y ecommerce_daily_etl
+
+docker compose exec airflow-scheduler airflow tasks states-for-dag-run `
+  ecommerce_daily_etl manual__20111208_baseline
+```
+
+Verify the history-aware metrics:
+
+```powershell
+docker compose exec airflow-scheduler cat `
+  /opt/project/data/audit/dq_metrics/dt=2011-12-08/rfm.json
+docker compose exec airflow-scheduler cat `
+  /opt/project/data/audit/dq_metrics/dt=2011-12-08/anomalies.json
+```
+
+Expected invariants are more important than physical Parquet filenames:
+
+- RFM includes customers from all curated partitions up to 2011-12-08 and has
+  multiple segments/recency values.
+- Anomaly metrics report `threshold_status: READY`, non-zero
+  `history_invoices`, and a statistical threshold.
+- RFM and anomaly task timestamps overlap.
+- Curated/RFM/anomaly partitions exist for 01, 02, 04, 05, 06, 07 and 08
+  December; 03 December is absent by design.
 
 ### Example 5: Running Standalone PySpark Jobs (Ad-hoc Debugging)
 You can invoke the PySpark transformation applications directly via `spark-submit` without Airflow:

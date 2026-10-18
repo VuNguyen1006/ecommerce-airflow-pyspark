@@ -1,0 +1,11 @@
+<svg width="760" height="245" viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" style="background:transparent;font-family:Arial,Helvetica,sans-serif;">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EC5858"/>
+    </marker>
+  </defs>
+  <path d="M 650 176 C 650 240, 110 240, 110 134" fill="none" stroke="#EC5858" stroke-width="3.5" stroke-dasharray="7,5" marker-end="url(#arrow-red)"/>
+  <circle cx="380" cy="222" r="15" fill="#F7EBEB" stroke="#EC5858" stroke-width="2.5"/>
+  <text x="380" y="228" text-anchor="middle" fill="#EC5858" font-size="17" font-weight="bold">✗</text>
+  <text x="380" y="200" text-anchor="middle" fill="#EC5858" font-size="13" font-weight="bold">Cycle Not Allowed (Acyclic)</text>
+</svg>

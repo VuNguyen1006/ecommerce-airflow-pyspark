@@ -1,0 +1,1355 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================================
+% PACKAGES & TYPOGRAPHY
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable,theorems}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+% ============================================================================
+% COURSE & AUTHOR METADATA MACROS
+% ============================================================================
+\newcommand{\CourseTitle}{Big Data Platform}
+\newcommand{\InstitutionName}{National Economics University}
+\newcommand{\DepartmentName}{Group Project Report}
+\newcommand{\CourseCode}{Big Data Platform}
+\newcommand{\Semester}{Academic Year 2026--2027}
+\newcommand{\AuthorName}{G4}
+
+% ============================================================================
+% COLOR PALETTE & HYPERLINKS
+% ============================================================================
+\definecolor{PrimaryBlue}{RGB}{18, 52, 86}
+\definecolor{SecondaryBlue}{RGB}{41, 128, 185}
+\definecolor{CodeBg}{RGB}{247, 249, 250}
+\definecolor{CodeFrame}{RGB}{210, 215, 220}
+\definecolor{CommentGreen}{RGB}{34, 139, 34}
+\definecolor{KeywordBlue}{RGB}{0, 88, 179}
+\definecolor{StringRed}{RGB}{163, 21, 21}
+\definecolor{AlertRed}{RGB}{180, 40, 40}
+\definecolor{BoxBg}{RGB}{242, 246, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=PrimaryBlue,
+    citecolor=SecondaryBlue,
+    urlcolor=SecondaryBlue,
+    pdftitle={\CourseTitle: Workflow Orchestration and Distributed Compute Architectures},
+    pdfauthor={\AuthorName}
+}
+
+% ============================================================================
+% HEADER & FOOTER CONFIGURATION
+% ============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{\CourseCode: \CourseTitle}}
+\fancyhead[R]{\small\textsc{Technical Project Report --- \AuthorName}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================================
+% THEOREM & CALLOUT ENVIRONMENTS
+% ============================================================================
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{principle}{Design Principle}[section]
+
+\newtcolorbox{keyconcept}[1]{
+    colback=BoxBg,
+    colframe=PrimaryBlue,
+    fonttitle=\bfseries,
+    title=#1,
+    arc=2mm,
+    boxrule=0.8pt,
+    breakable
+}
+
+\newtcolorbox{antipattern}[1]{
+    colback=red!4!white,
+    colframe=AlertRed,
+    fonttitle=\bfseries,
+    title=#1,
+    arc=2mm,
+    boxrule=0.8pt,
+    breakable
+}
+
+% ============================================================================
+% SAFE IMAGE INSERTION MACRO (COMPILES WITH OR WITHOUT EXTERNAL FILES)
+% ============================================================================
+\newcommand{\insertdiagram}[4]{%
+    \begin{figure}[htbp]
+        \centering
+        \IfFileExists{#1}{%
+            \includegraphics[width=#2\textwidth]{#1}%
+        }{%
+            \begin{tcolorbox}[
+                width=#2\textwidth,
+                colback=gray!8,
+                colframe=gray!60,
+                boxrule=0.8pt,
+                arc=1mm,
+                halign=center,
+                valign=center,
+                height=4.2cm
+            ]
+                \textbf{External Figure Asset Placeholder}\\[0.5em]
+                \texttt{\detokenize{#1}}\\[0.5em]
+                \small\textit{Place the corresponding slide image at the path above to render automatically.}
+            \end{tcolorbox}%
+        }%
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% ============================================================================
+% CODE LISTING CONFIGURATION
+% ============================================================================
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{CodeBg},
+    frame=single,
+    rulecolor=\color{CodeFrame},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{PrimaryBlue}\bfseries,
+    commentstyle=\color{CommentGreen}\itshape,
+    stringstyle=\color{StringRed},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    captionpos=b,
+    tabsize=4,
+    morekeywords={dag,task,with,as,yield}
+}
+\lstset{style=pythonstyle}
+
+% ============================================================================
+% DOCUMENT BEGIN
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% TITLE BLOCK
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\Large\textsc{\InstitutionName}}\\[0.3cm]
+    {\large\textsc{\DepartmentName}}\\[1.5cm]
+
+    \rule{\textwidth}{1.5pt}\\[0.5cm]
+    {\Huge\bfseries \CourseTitle}\\[0.4cm]
+    {\Large\bfseries End-to-End E-commerce ETL Orchestration with\\Apache Airflow and PySpark}\\[0.5cm]
+    \rule{\textwidth}{1.5pt}\\[1.5cm]
+
+    {\large \textbf{Course Code:} \CourseCode}\\[0.3cm]
+    {\large \textbf{Academic Term:} \Semester}\\[0.3cm]
+    {\large \textbf{Project Team:} \AuthorName}\\[2.5cm]
+
+    \begin{abstract}
+        \noindent
+        This report presents a reproducible daily ETL pipeline for the UCI
+        Online Retail dataset. Apache Airflow 2.10.5 provides scheduling,
+        dependency management, retries, backfilling, monitoring, and run-state
+        persistence; Apache Spark 3.5.5 performs distributed cleaning, RFM
+        customer analytics, and invoice anomaly detection. The complete stack
+        runs on Docker Desktop with PostgreSQL, an Airflow webserver and
+        scheduler, a Spark standalone master, and two Spark workers. The report
+        connects the theoretical mechanisms of Airflow to the repository's
+        actual DAG and PySpark jobs, documents idempotent partitioned outputs,
+        and presents automated-test and end-to-end execution evidence.
+    \end{abstract}
+    \vfill
+    {\small \today}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+% PROJECT IMPLEMENTATION AND EMPIRICAL VALIDATION
+% ============================================================================
+\section{Project Scope, Requirements, and Deliverables}
+
+The implemented system addresses the assignment's retail scenario using the
+UCI Online Retail dataset, a transactional export containing 541,909 rows from
+December 2010 to December 2011 \cite{uci_online_retail}. The operational goal
+is to turn a manually executed collection of scripts into a daily, observable,
+and safely repeatable pipeline. Airflow controls \emph{when} work runs and in
+which order; PySpark controls \emph{how} records are transformed at scale.
+
+\begin{table}[htbp]
+\centering
+\caption{Assignment requirements mapped to repository deliverables}
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Implemented artifact} \\ \midrule
+Daily orchestration & \texttt{dags/ecommerce\_etl\_dag.py} with a daily schedule and logical-date parameters. \\
+Reproducible environment & \texttt{docker-compose.yml}, custom Airflow image, pinned Airflow/Spark/provider versions, and \texttt{docs/SETUP.md}. \\
+Cleaning and Parquet curation & \texttt{scripts/pyspark\_clean.py}; curated and rejected partitions plus daily quality metrics. \\
+RFM and segmentation & \texttt{scripts/pyspark\_rfm.py}; daily customer snapshot in \texttt{analytics/rfm\_daily}. \\
+Anomaly audit & \texttt{scripts/pyspark\_anomalies.py}; prior-history statistical threshold and fixed GBP threshold. \\
+Testing and evidence & Five pytest suites, Airflow logs, metric JSON, output-schema verification, and an Airflow Graph View screenshot. \\
+Operations & \texttt{docs/RUNBOOK.md} for monitoring, reruns, backup, retention, and upgrades. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dataset, Schema, and Daily Partition Contract}
+
+The source file is \texttt{data/data.csv}, encoded as ISO-8859-1. The splitter
+\texttt{scripts/split\_raw\_by\_day.py} preserves source values and routes rows
+by \texttt{InvoiceDate} into UTF-8 files at
+\texttt{data/raw/dt=YYYY-MM-DD/transactions.csv}. It writes through staging
+files and atomic replacement, so an interrupted or repeated split does not
+expose a partial daily file. Days with no transactions intentionally have no
+partition.
+
+\begin{table}[htbp]
+\centering
+\caption{Raw UCI Online Retail schema and pipeline interpretation}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Column} & \textbf{Curated type} & \textbf{Meaning} \\ \midrule
+InvoiceNo & string & Invoice/order identifier; prefixes C and A denote cancellations or adjustments. \\
+StockCode & string & Product identifier used to distinguish merchandise from fees and adjustments. \\
+Description & string & Product description retained for analysis and audit. \\
+Quantity & integer & Units on the line; must be positive for accepted sales. \\
+InvoiceDate & timestamp & Parsed with the source date-time format and normalized into \texttt{InvoiceDay}. \\
+UnitPrice & decimal & Unit price in GBP; must be positive. \\
+CustomerID & string & Customer identifier required for customer-level analytics. \\
+Country & string & Transaction country retained for analysis. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+The runtime data contract is rooted at \texttt{/opt/project/data}:
+
+\begin{verbatim}
+raw/dt=YYYY-MM-DD/transactions.csv
+curated/year=YYYY/month=MM/day=DD/part-*.parquet
+analytics/rfm_daily/dt=YYYY-MM-DD/part-*.parquet
+audit/rejected/dt=YYYY-MM-DD/part-*.parquet
+audit/anomalies/dt=YYYY-MM-DD/part-*.parquet
+audit/dq_metrics/dt=YYYY-MM-DD/{clean,rfm,anomalies}.json
+\end{verbatim}
+
+\section{Implemented Docker Architecture}
+
+The project pins Apache Airflow 2.10.5, PySpark/Spark 3.5.5, Java 17,
+PostgreSQL 16.6, and the Apache Spark Airflow provider 5.2.1. Docker Compose
+places every service on \texttt{etl-network}. The custom Airflow image includes
+Java and \texttt{spark-submit}; transformations remain in the Spark jobs rather
+than executing as in-process Pandas workloads.
+
+\begin{verbatim}
+Windows host / Docker Desktop (Linux containers)
+  +-- postgres ---------------- Airflow metadata (postgres_data)
+  +-- airflow-init ------------ DB migration, admin, connections
+  +-- airflow-webserver ------- UI on port 8080
+  +-- airflow-scheduler ------- LocalExecutor and Spark client driver
+  +-- spark-master ------------ standalone master / cluster manager
+  +-- spark-worker-1 ---------- 1 core, 1 GB
+  +-- spark-worker-2 ---------- 1 core, 1 GB
+  +-- data-bootstrap ---------- copies host seed into pipeline_data
+  `-- pipeline_data ----------- shared named volume for Airflow and Spark
+\end{verbatim}
+
+The \texttt{airflow-init} service performs an idempotent metadata migration,
+creates the administrator only when absent, and creates two Connections:
+\texttt{spark\_default} points to
+\texttt{spark://spark-master:7077} in client deploy mode, while
+\texttt{fs\_default} allows the FileSensor to inspect absolute paths. Secrets
+come from the ignored \texttt{.env} file; the DAG contains no passwords.
+
+PostgreSQL metadata and runtime datasets use named volumes
+\texttt{postgres\_data} and \texttt{pipeline\_data}. DAGs, scripts, tests, and
+Airflow logs are bind-mounted. This design is deliberately lightweight for a
+single-machine assignment. Production multi-host deployment would replace the
+local shared volume with durable distributed or object storage.
+
+\section{Implemented Airflow DAG and Execution Lifecycle}
+
+The production DAG is \texttt{ecommerce\_daily\_etl}. Its topology is:
+
+\begin{verbatim}
+start_pipeline
+      |
+wait_for_raw_file
+      |
+validate_raw_data
+      |
+submit_pyspark_etl
+      |
+  +---+-------------------+
+  |                       |
+compute_rfm_metrics   detect_anomalies
+  |                       |
+  +-----------+-----------+
+              |
+      notify_completion
+\end{verbatim}
+
+The DAG is scheduled daily from 2010-12-01 UTC, with
+\texttt{catchup=False}, \texttt{max\_active\_runs=1}, two retries, five-minute
+retry delay with exponential backoff, one-hour SLA, two-hour task execution
+timeout, and two-hour DAG-run timeout. Airflow's logical date is rendered as
+\texttt{\{\{ ds \}\}} and is the only date used to choose a data partition;
+wall-clock time does not change business results.
+
+\begin{enumerate}[label=\textbf{Task \arabic*:}]
+    \item \textbf{start\_pipeline} is an \texttt{EmptyOperator} entry marker.
+    \item \textbf{wait\_for\_raw\_file} is a \texttt{FileSensor} in
+    \texttt{reschedule} mode. It checks every 15 seconds, times out after 100
+    seconds, and soft-skips non-trading days without allocating Spark resources.
+    \item \textbf{validate\_raw\_data} is a lightweight
+    \texttt{PythonOperator}. It checks existence, non-zero size, the exact
+    eight-column header, and the first data row, then returns file metadata via
+    XCom.
+    \item \textbf{submit\_pyspark\_etl} invokes
+    \texttt{pyspark\_clean.py} through \texttt{SparkSubmitOperator}. The
+    driver runs in the scheduler container and executors run on the two Spark
+    workers.
+    \item \textbf{compute\_rfm\_metrics} and
+    \textbf{detect\_anomalies} become ready together. Each requests one Spark
+    core, allowing real parallel execution on the two workers.
+    \item \textbf{notify\_completion} uses
+    \texttt{TriggerRule.ALL\_DONE}, reads the three metric files, records a
+    consolidated summary, pushes granular XCom keys, and fails the DAG if an
+    upstream processing task failed.
+\end{enumerate}
+
+\section{PySpark Transformation and Analytics Design}
+
+\subsection{Cleaning, Quarantine, and Quality Gates}
+
+\texttt{pyspark\_clean.py} reads raw columns as strings under an explicit
+schema, retains raw values for audit, parses typed columns, and assigns each
+bad row its first applicable rejection reason. The ordered rules are:
+
+\begin{enumerate}[nosep]
+    \item malformed row;
+    \item invalid invoice date;
+    \item date/partition mismatch;
+    \item missing invoice number;
+    \item missing or invalid customer identifier;
+    \item cancellation or adjustment invoice;
+    \item missing stock code;
+    \item non-positive quantity;
+    \item non-positive unit price;
+    \item non-product code;
+    \item exact duplicate row.
+\end{enumerate}
+
+Accepted records are written as Parquet partitioned by year, month, and day;
+rejected rows are written to a daily quarantine partition with their rejection
+reason. The job fails before business output is written if there are no clean
+rows, format errors exceed 1\%, or total rejects exceed 95\%. Each day receives
+an auditable \texttt{clean.json} containing row counts, reason breakdown,
+invoice/customer counts, revenue, thresholds, and status.
+
+\subsection{RFM Metrics and Customer Segmentation}
+
+For snapshot date $D$, \texttt{pyspark\_rfm.py} reads every curated transaction
+whose \texttt{InvoiceDay} is not later than $D$. For customer $c$:
+
+\begin{align}
+R_c &= D - \max(\mathrm{InvoiceDay}_c), \\
+F_c &= \mathrm{countDistinct}(\mathrm{InvoiceNo}_c), \\
+M_c &= \sum \mathrm{LineTotal}_c.
+\end{align}
+
+The job applies \texttt{cume\_dist()} to produce scores from 1 to 5. Unlike
+\texttt{ntile()}, cumulative distribution gives tied metric values the same
+score. Recency is reverse-ranked so recent customers receive higher scores.
+The resulting segments are Champions, Loyal, New or Promising, At Risk, Lost,
+and Needs Attention. Additional flags identify high-value customers and
+customers inactive for more than 90 days.
+
+\subsection{Invoice Anomaly Detection}
+
+\texttt{pyspark\_anomalies.py} first aggregates accepted line items to invoice
+totals. For day $D$, its statistical baseline uses only invoices before $D$,
+preventing current-day look-ahead leakage. When sufficient history exists:
+
+\begin{equation}
+\theta_D = \mu_{\mathrm{history}} + 3\sigma_{\mathrm{history}}.
+\end{equation}
+
+An invoice is flagged when its total exceeds $\theta_D$ or the fixed business
+threshold of GBP 5,000. The daily metric records history size/range,
+mean, standard deviation, threshold status, counts by flag type, and anomaly
+rate. Insufficient history and zero variance are explicit statuses rather than
+silent numerical failures.
+
+\section{Reliability, Idempotency, Backfill, and Operations}
+
+Every output is scoped to a deterministic logical-date partition. Cleaning
+uses dynamic partition overwrite; rejected, RFM, anomaly, and metric outputs
+replace the corresponding daily target. JSON metrics are written to a temporary
+file and atomically renamed. Repeating a date can change physical Spark part
+filenames but cannot append duplicate logical records.
+
+Airflow retries transient task failures at most twice. Spark handles executor
+and stage recovery inside an application; Airflow handles the application
+lifecycle. Historical backfill creates one DAG run per logical date, and
+\texttt{max\_active\_runs=1} protects history-dependent analytics from
+out-of-order overlapping runs. Missing raw partitions are expected for
+non-trading days and are represented as skipped rather than failed work.
+
+Monitoring is available through the Airflow Grid/Graph views, task logs, Spark
+Master UI, PostgreSQL metadata, and daily metric JSON. The operational runbook
+documents health checks, reruns, PostgreSQL and data-volume backup, metadata
+retention, version upgrades, and recovery procedures.
+
+\section{Verification and Recorded Results}
+
+The Docker environment executed 111 automated tests: 14 splitter tests, 51
+cleaning tests, 26 RFM tests, 17 anomaly tests, and 3 DAG-structure tests. The
+only reported warnings were two non-blocking OpenLineage deprecations.
+
+On 2026-10-18, the committed canonical backfill for logical date 2011-12-09
+completed in 32.18 seconds with seven successful tasks, no failures, and no
+skips. Scheduler timestamps show RFM and anomaly tasks running concurrently.
+
+\begin{table}[htbp]
+\centering
+\caption{Canonical 2011-12-09 execution results}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\ \midrule
+Raw rows & 1,632 \\
+Clean rows & 605 \\
+Rejected rows & 1,027 \\
+Curated historical rows & 391,150 \\
+RFM customers & 4,334 \\
+Historical invoices in RFM & 18,402 \\
+Invoices evaluated for the day & 41 \\
+Flagged anomalies & 1 \\
+Statistical threshold & GBP 3,869.15 \\
+DAG duration & 32.18 seconds \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\insertdiagram{../docs/evidence/airflow-dag-success-2011-12-09-hd.png}{0.98}{Airflow Graph View for the successful 2011-12-09 backfill. All seven tasks are green; the RFM and anomaly branches fan out after cleaning and join before notification.}{fig:project_dag_success}
+
+A supplementary experiment backfilled 2011-12-01 through 2011-12-07 and then
+reran only RFM, anomaly, and notification for 2011-12-08. The RFM snapshot grew
+from 105 to 590 customers and gained Loyal and At Risk segments. Anomaly history
+grew from zero to 622 invoices, changing the threshold status from
+\texttt{INSUFFICIENT\_HISTORY} to \texttt{READY} and identifying two invoices.
+This experiment demonstrates why chronological history is material to both
+analytics while the unchanged cleaning partition remains idempotent.
+
+\section{Current Limitations and Future Work}
+
+The current deployment is appropriate for reproducible local development but
+is not a multi-host production data platform. The named volume is shared only
+inside one Docker engine; a production cluster should use HDFS, object storage,
+or a lakehouse table format. Completion notification currently writes durable
+logs and XCom metadata rather than sending email or chat alerts. Backup,
+retention, and upgrade procedures are documented and should be exercised on a
+regular schedule. Airflow 3 architecture is discussed later as an evolution,
+not as the version used by this implementation.
+
+\newpage
+
+% ============================================================================
+% SECTION 1: FUNDAMENTALS OF WORKFLOW ORCHESTRATION
+% ============================================================================
+\section{Fundamentals of Workflow Orchestration}
+
+\subsection{The Data Engineering Pipeline Problem}
+In a production data engineering environment, data rarely resides in a single unified repository \cite{harenslak2021data}.
+Consider a canonical multi-stage data pipeline that ingests operational records from heterogeneous sources, stages them in a cloud data lake, executes distributed transformations, and loads analytical tables into an enterprise data warehouse.
+
+Specifically, suppose an organization maintains two primary data sources: an operational relational database (SQL Database) and an external Web Application exposed via an HTTP API.
+The engineering lifecycle requires two distinct operational stages:
+\begin{enumerate}[label=\textbf{Stage \arabic*:}]
+    \item \textbf{Data Extraction and Ingestion:} A Python ingestion script connects to the SQL database and the Web Application API, extracts raw records, and writes them into an object storage data lake such as Amazon S3.
+    \item \textbf{Data Processing and Loading:} Once raw data resides in Amazon S3, a distributed PySpark job reads the staged files, performs data cleaning, schema standardization, and relational aggregations, and loads the curated dataset into an analytical data warehouse such as Amazon Redshift or Snowflake.
+\end{enumerate}
+
+\insertdiagram{figures/slide03_etl_architecture.png}{0.88}{Baseline multi-stage data pipeline: extracting from a SQL Database and Web Application via Python into AWS S3, followed by PySpark processing into Amazon Redshift.}{fig:etl_baseline}
+
+Operating this two-stage pipeline in production immediately introduces two fundamental systems engineering challenges:
+\begin{enumerate}
+    \item \textbf{Strict Sequential Execution (Dependency Enforcement):} The PySpark transformation job cannot execute before the Python extraction script has successfully written the complete batch of raw data to Amazon S3.
+    Violating this causal ordering results in job failures or silent data corruption due to missing input partitions.
+    \item \textbf{Automated Temporal Repetition (Scheduling):} The pipeline cannot rely on manual invocation; it must execute deterministically on a recurring schedule---such as hourly, daily, or weekly---while automatically tracking state transitions and handling transient runtime exceptions.
+\end{enumerate}
+
+\subsection{Definition and Role of an Orchestrator}
+Apache Airflow is an open-source framework designed specifically to serve as a workflow \textbf{orchestrator} \cite{airflow_210_docs}.
+In distributed systems architecture, orchestration is the automated coordination, scheduling, dependency resolution, and monitoring of discrete computational tasks across heterogeneous infrastructure.
+
+An orchestrator does not execute heavy data processing within its own runtime processes; rather, it governs the control flow of the data platform:
+\begin{itemize}
+    \item It guarantees that every task is triggered at the precise scheduled interval and in the exact topological order dictated by upstream dependencies.
+    \item It monitors execution states continuously and enforces exception-handling policies---such as automated retries, timeouts, and failure alerts---whenever a subsystem fails.
+\end{itemize}
+
+\subsection{Architectural Boundaries: What Apache Airflow Is Not}
+A common misconception among undergraduate practitioners is conflating workflow orchestration with data processing.
+To design resilient big data platforms, engineers must enforce three strict negative boundaries regarding Apache Airflow:
+
+\begin{keyconcept}{Core Architectural Boundaries of Apache Airflow}
+\begin{enumerate}
+    \item \textbf{Airflow is NOT a Data Processing Framework:} Engineers must never rely on Airflow's internal worker processes to perform heavy in-memory data manipulation.
+    \item \textbf{Airflow is NOT a Real-Time Streaming Engine:} Airflow is architected for finite, batch-oriented workflows (e.g., micro-batches every 15--30 minutes, hourly, or daily), not sub-second continuous event streaming.
+    \item \textbf{Airflow is NOT an ETL Execution Engine:} Although an Airflow graph visually resembles an Extract-Transform-Load (ETL) diagram, Airflow neither extracts, transforms, nor loads datasets itself.
+\end{enumerate}
+\end{keyconcept}
+
+When Airflow executes the pipeline depicted in Figure~\ref{fig:etl_baseline}, it acts strictly as an external invoker.
+At the extraction step, Airflow issues a system call instructing the host environment to execute the Python extraction script.
+At the transformation step, Airflow issues an API request or CLI submission instructing an external Apache Spark cluster to execute the PySpark job.
+Airflow dictates \textit{when} a computation must occur and \textit{what} external entity is responsible for executing it, while delegating the physical data movement and computation entirely to specialized engines.
+
+\subsection{Comparative Advantages of Apache Airflow}
+Several alternative approaches exist for scheduling and executing data pipelines, ranging from cloud-native ETL services (such as Azure Data Factory and AWS Glue) to standalone Python scripts triggered via system \texttt{cron}.
+Apache Airflow provides three primary architectural advantages over these alternatives:
+
+\begin{enumerate}
+    \item \textbf{Pythonic Workflow-as-Code Design:} Airflow provides a native Python SDK, allowing engineers to define pipelines programmatically using standard Python syntax.
+    Unlike drag-and-drop GUI tools, Python-defined workflows support version control (Git), automated unit testing, dynamic task generation, and CI/CD deployment.
+    \item \textbf{High-Concurrency Parallelism and Horizontal Scalability:} Compared to managed ETL services such as Azure Data Factory or AWS Glue, Airflow is specifically optimized to orchestrate massive numbers of parallel tasks and concurrent workflow instances across distributed worker clusters.
+    \item \textbf{Complex Dependency and State Management:} While a standalone Python script suffices for linear, two-step workflows, enterprise pipelines involve complex branching, cross-pipeline dependencies, historical backfills, and fine-grained state recovery.
+    Airflow persists task-level state metadata, enabling partial restarts from the exact point of failure without re-executing completed upstream stages.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 2: CORE MECHANISMS OF APACHE AIRFLOW
+% ============================================================================
+\section{Core Mechanisms of Apache Airflow}
+
+\subsection{Mathematical Formulation of Directed Acyclic Graphs (DAGs)}
+In Apache Airflow, every workflow is formally modeled as a \textbf{Directed Acyclic Graph (DAG)} \cite{airflow_210_docs}.
+
+\begin{definition}[Directed Acyclic Graph]
+Formally, a Directed Acyclic Graph is a directed graph $G = (V, E)$ consisting of:
+\begin{itemize}
+    \item A finite set of vertices $V$, where each vertex $v \in V$ represents an atomic Airflow \textbf{Task}.
+    \item A finite set of directed edges $E \subseteq V \times V$, where an ordered pair $(u, v) \in E$ specifies a strict causal dependency indicating that task $u$ must logically precede and complete before task $v$ can begin execution.
+    \item An acyclicity constraint: for any finite directed path $\langle v_1, v_2, \dots, v_k \rangle$ where $(v_i, v_{i+1}) \in E$ for all $1 \le i < k$, there exists no path such that $v_1 = v_k$.
+\end{itemize}
+\end{definition}
+
+Deconstructing the three terms of a DAG clarifies its operational semantics in workflow engineering:
+\begin{itemize}
+    \item \textbf{Directed:} Execution flows strictly along one-way dependency vectors; if $(u, v) \in E$, Task $u$ must transition to a terminal state before Task $v$ is scheduled.
+    \item \textbf{Acyclic:} The graph contains no circular dependencies or feedback loops.
+    A task can never depend on itself directly or transitively.
+    If Task 5 were permitted to hold a directed edge back to Task 1, the workflow would enter an infinite recursive loop and never reach a terminal state for a given schedule interval.
+    \item \textbf{Graph:} The workflow is represented both mathematically and visually as a topological network of nodes (tasks) linked by edges (dependencies), supporting parallel fan-out, synchronization fan-in, and conditional branching.
+\end{itemize}
+
+\insertdiagram{figures/slide09_dag_branching.png}{0.82}{Topological structure of a branching Airflow DAG illustrating parallel fan-out (Task-1 to Task-2 and Task-3) and conditional branching (If node to Task-4 or Task-5).}{fig:dag_branching}
+
+\subsection{The DAG File Processor and DAG Serialization}
+Because Airflow is a code-first orchestration platform rather than a drag-and-drop visual tool, every DAG is authored as a Python script placed inside a designated directory named \texttt{dags/}.
+Each script declares the graph topology, scheduling interval, and execution parameters of the pipeline.
+
+To translate Python source code into executable metadata without blocking the scheduler, Airflow employs a dedicated component known as the \textbf{DAG File Processor}:
+\begin{enumerate}
+    \item \textbf{Continuous Directory Scanning:} The DAG File Processor continuously scans the \texttt{dags/} directory at a configured polling interval to detect new or modified Python scripts.
+    \item \textbf{Parsing and Graph Extraction:} The processor executes the top-level Python code of each file to instantiate the DAG object and extract its vertices, directed edges, and scheduling metadata.
+    \item \textbf{JSON Serialization:} The extracted graph structure and metadata are converted into a standardized JSON representation termed a \textbf{Serialized DAG}.
+    \item \textbf{Database Persistence:} The Serialized DAG is written to the \textbf{Airflow Metadata Database}, allowing the Scheduler and API/Web Server to read DAG topologies rapidly without executing user Python code directly.
+\end{enumerate}
+
+\insertdiagram{figures/slide10_dag_processor.png}{0.85}{Internal workflow of the DAG File Processor: scanning the \texttt{dags/} folder, parsing Python scripts, generating a Serialized DAG in JSON format, and persisting it to the Metadata Database.}{fig:dag_processor}
+
+\subsection{Key Components of an Airflow DAG}
+
+\subsubsection{Tasks: Atomic Units of Work}
+A \textbf{Task} is a single node $v \in V$ within an Airflow DAG, representing an atomic unit of work in a workflow (for example, invoking a REST API endpoint or triggering a SQL script).
+
+\begin{principle}[Task Granularity]
+When decomposing a data workflow into tasks, engineers should design each task to be as granular and specific as possible.
+If a single monolithic task encapsulates hundreds of lines of heterogeneous logic across multiple systems, any runtime failure requires extensive debugging to isolate the fault and forces re-execution of the entire monolithic block.
+Granular tasks isolate failures to specific operations and accelerate debugging and recovery.
+\end{principle}
+
+\subsubsection{Operators vs. Tasks}
+A frequent conceptual error is conflating an \textbf{Operator} with a \textbf{Task} (or Task Instance):
+\begin{itemize}
+    \item \textbf{Operator:} A reusable Python class or template that encapsulates the execution logic for a specific category of work (e.g., \texttt{PythonOperator} for executing a Python callable, or \texttt{BashOperator} for executing a shell command).
+    \item \textbf{Task:} A concrete instantiation of an Operator class within the scope of a specific DAG, assigned a unique \texttt{task\_id}.
+    Multiple distinct tasks within the same DAG can be instantiated from a single Operator class.
+    \item \textbf{TaskFlow API and Custom Operators:} In addition to standard Operator classes, Airflow provides the \texttt{@task} decorator (the TaskFlow API) to convert standard Python functions directly into DAG tasks, as well as base classes for implementing custom operators.
+\end{itemize}
+
+\subsubsection{Dependencies and Scheduling}
+\begin{itemize}
+    \item \textbf{Dependencies:} The topological rules governing task execution order, typically declared using Python bitshift operators (\texttt{>>} for downstream precedence and \texttt{<<} for upstream precedence).
+    The expression \texttt{task\_1 >> task\_2} asserts the directed edge $(\mathtt{task\_1}, \mathtt{task\_2}) \in E$, meaning \texttt{task\_2} executes only after \texttt{task\_1} completes successfully.
+    \item \textbf{Schedule:} Defines when and how frequently the workflow executes (using preset macros such as \texttt{@daily}, standard \texttt{cron} expressions, or custom timetables).
+    \item \textbf{\texttt{start\_date}:} Specifies the logical timestamp marking the beginning of the DAG's scheduling intervals, rather than the exact wall-clock instant the first task executes.
+    \item \textbf{\texttt{catchup}:} A boolean parameter (\texttt{catchup=False} or \texttt{True}) that controls whether Airflow automatically generates historical DAG runs for all scheduling intervals elapsed between \texttt{start\_date} and the current activation time.
+\end{itemize}
+
+\begin{lstlisting}[caption={Declarative DAG implementation demonstrating the \texttt{@dag} decorator, \texttt{PythonOperator}, the TaskFlow API (\texttt{@task}), bitshift dependencies, and scheduling parameters.},label={lst:first_dag}]
+from datetime import datetime
+from airflow.sdk import dag, task
+from airflow.providers.standard.operators.python import PythonOperator
+
+def first_task():
+    print("hello")
+
+@dag(
+    schedule="@daily",
+    start_date=datetime(2026, 11, 1), # Beginning of scheduling intervals, not first run date
+    catchup=False,                    # Prevents generating missed historical runs upon activation
+)
+def first_dag():
+    # Approach 1: Classic Operator instantiation
+    task_1 = PythonOperator(
+        task_id="first_task",
+        python_callable=first_task
+    )
+
+    # Approach 2: TaskFlow API decorator
+    @task
+    def second_task():
+        print("world")
+
+    task_2 = second_task()
+
+    # Define directed task dependency using bitshift operator
+    task_1 >> task_2
+
+# Instantiate the DAG
+first_dag()
+\end{lstlisting}
+
+\subsection{Taxonomy of Operators and Sensors}
+Traditionally, Airflow operators are classified into three structural categories based on their operational behavior:
+
+\begin{enumerate}
+    \item \textbf{Action Operators:} Execute a discrete command, function, or external computation.
+    Examples include \texttt{BashOperator} (executes a shell script or command), \texttt{EmailOperator} (dispatches an email notification), and \texttt{HttpOperator} (invokes an HTTP REST endpoint).
+    \item \textbf{Transfer Operators:} Move datasets directly from a source storage system to a destination database or warehouse.
+    Examples include \texttt{S3ToRedshiftOperator} (transfers objects from Amazon S3 into an Amazon Redshift cluster), \texttt{PrestoToMySqlOperator} (transfers query results from Presto into MySQL), and \texttt{GCSToBigQueryOperator} (loads files from Google Cloud Storage into Google BigQuery).
+    \item \textbf{Sensor Operators (Sensors):} Specialized operators designed to pause workflow progression and wait until a specific external condition is satisfied.
+\end{enumerate}
+
+\subsubsection{Mechanics and Configuration of Sensors}
+A \textbf{Sensor} operates by periodically polling (``poking'') an external system at a configured interval to evaluate a boolean condition.
+Once the condition evaluates to \texttt{True}, the sensor task marks itself as successful and downstream tasks are triggered; if the condition remains \texttt{False} beyond a configured timeout threshold, the sensor fails.
+Sensors are employed when the arrival time of external data is uncertain, when immediate task failure is undesirable, or when repeated readiness checks are needed without introducing cycles into the DAG.
+
+Key configuration parameters of sensor classes include:
+\begin{itemize}
+    \item \texttt{poke\_interval}: The time in seconds between consecutive condition evaluations.
+    Engineers must balance responsiveness against external system load: an overly short interval floods the target system with polling requests, whereas an overly long interval introduces latency after the condition is met.
+    \item \texttt{timeout}: The maximum elapsed time in seconds the sensor waits for the condition before failing.
+    \item \texttt{soft\_fail}: If set to \texttt{True}, reaching the \texttt{timeout} threshold marks the sensor task as \texttt{skipped} rather than \texttt{failed}.
+    \item \texttt{mode}: Governs how worker resources are managed during waiting periods:
+    \begin{itemize}
+        \item \texttt{poke}: The sensor occupies an Airflow worker slot continuously across the entire wait duration, sleeping between checks.
+        \item \texttt{reschedule}: The sensor evaluates the condition, releases its worker slot if \texttt{False}, and reschedules itself for execution after \texttt{poke\_interval}.
+        \item \texttt{defer}: Available in Airflow 2.2+, the sensor yields control completely to the asynchronous Airflow \textbf{Triggerer} daemon and re-enters the worker execution queue only when the external event fires.
+    \end{itemize}
+\end{itemize}
+
+\begin{principle}[Worker Slot Conservation in Sensors]
+For long-running sensors waiting on external data arrivals, engineers should always prefer \texttt{reschedule} or \texttt{defer} mode over \texttt{poke} mode to prevent worker slot exhaustion and queue deadlock.
+\end{principle}
+
+When built-in sensors do not cover a domain-specific readiness check, engineers can implement a custom sensor by subclassing \texttt{BaseSensorOperator} and overriding the \texttt{poke(self, context)} method, as shown in Listing~\ref{lst:custom_sensor}.
+
+\begin{lstlisting}[caption={Companion Implementation: Custom Sensor subclassing \texttt{BaseSensorOperator} configured in \texttt{reschedule} mode.},label={lst:custom_sensor}]
+from typing import Any
+import requests
+from airflow.sensors.base import BaseSensorOperator
+from airflow.utils.context import Context
+
+class PartitionManifestSensor(BaseSensorOperator):
+    """
+    Polls an external metadata catalog API until the manifest for a specific
+    logical date partition reports status == 'READY'.
+    """
+    template_fields = ("partition_date",)
+
+    def __init__(self, endpoint_url: str, partition_date: str, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.endpoint_url = endpoint_url
+        self.partition_date = partition_date
+
+    def poke(self, context: Context) -> bool:
+        target_url = f"{self.endpoint_url}/partitions/{self.partition_date}"
+        self.log.info("Polling partition readiness at: %s", target_url)
+        try:
+            response = requests.get(target_url, timeout=10)
+            response.raise_for_status()
+            payload = response.json()
+            is_ready = payload.get("status") == "READY" and payload.get("row_count", 0) > 0
+            return bool(is_ready)
+        except requests.RequestException as exc:
+            self.log.warning("Transient error polling manifest API: %s", exc)
+            return False
+
+# Example instantiation inside a DAG:
+# wait_for_manifest = PartitionManifestSensor(
+#     task_id="wait_for_manifest",
+#     endpoint_url="https://catalog.internal.corp/api/v1",
+#     partition_date="{{ ds }}",
+#     poke_interval=300,      # Check every 5 minutes
+#     timeout=7200,           # Timeout after 2 hours
+#     mode="reschedule",      # Free worker slot between checks
+#     soft_fail=False,
+# )
+\end{lstlisting}
+
+\subsection{Inter-Task Communication via XComs}
+By architectural design, Airflow tasks are strictly isolated and may execute on completely separate physical machines or containers across a distributed cluster.
+Consequently, tasks cannot share in-memory Python variables directly.
+To enable tasks within a single DAG run to exchange small metadata parameters, Airflow provides \textbf{XComs} (Cross-Communications) \cite{airflow_210_docs}.
+
+\insertdiagram{figures/slide19_xcom_architecture.png}{0.75}{XCom architecture: Task 1 serializes and writes small metadata to the \texttt{xcom\_data} table in the Airflow Metadata Database, from which Task 2 retrieves it.}{fig:xcom_arch}
+
+An XCom record is uniquely indexed in the Airflow Metadata Database by a composite identifier consisting of \texttt{key}, \texttt{task\_id}, and \texttt{dag\_id} (scoped to a specific \texttt{run\_id}).
+When a Python function or operator returns a value, Airflow automatically serializes and pushes that value to XCom under the default key \texttt{return\_value}.
+
+Because XCom payloads are serialized and stored directly inside the relational Metadata Database by default, strict storage limits apply depending on the database engine:
+
+\begin{table}[htbp]
+\centering
+\caption{Default XCom Payload Size Limits by Metadata Database Backend and Usage Guidelines}
+\label{tab:xcom_limits}
+\begin{tabular}{@{}ll|ll@{}}
+\toprule
+\textbf{Metadata DB} & \textbf{Max XCom Limit} & \textbf{Appropriate for XCom} & \textbf{Prohibited in XCom} \\ \midrule
+PostgreSQL & 1 GB & Small configuration parameters & Large raw data files \\
+SQLite & 2 GB & Object storage URIs / file paths & In-memory Pandas DataFrames \\
+MySQL & 64 KB & Partition IDs and row counts & Full database dumps or images \\ \bottomrule
+\end{tabular}
+\end{table}
+
+When a pipeline requires passing large datasets between tasks, engineers must avoid standard database-backed XComs and adopt one of two architectural patterns:
+\begin{enumerate}
+    \item \textbf{Custom XCom Backend:} Configure Airflow to serialize and offload XCom objects automatically to external cloud object storage (such as Amazon S3, Google Cloud Storage, or on-premise MinIO) rather than the relational metadata database.
+    \item \textbf{Intermediary Data Storage with Reference Passing:} Have Task A write the dataset directly to shared external storage (e.g., an S3 Parquet path or database table) and push only the lightweight URI string or partition identifier via XCom for Task B to read.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Companion Implementation: Passing lightweight object storage URIs and metadata via XCom using both explicit \texttt{xcom\_push}/\texttt{xcom\_pull} and the TaskFlow API.},label={lst:xcom_example}]
+from datetime import datetime
+from airflow.sdk import dag, task
+from airflow.providers.standard.operators.python import PythonOperator
+
+def extract_to_object_store(**context):
+    logical_date = context["ds"]
+    # Write large dataset directly to external shared storage (S3), NOT XCom
+    s3_output_uri = f"s3://enterprise-data-lake/staging/orders/dt={logical_date}/part-000.parquet"
+    record_count = 1_450_200
+
+    # Explicitly push lightweight metadata key-value pairs to XCom
+    ti = context["ti"]
+    ti.xcom_push(key="staging_uri", value=s3_output_uri)
+    ti.xcom_push(key="row_count", value=record_count)
+
+def validate_and_log(**context):
+    ti = context["ti"]
+    # Pull metadata from upstream task 'extract_orders'
+    uri = ti.xcom_pull(task_ids="extract_orders", key="staging_uri")
+    count = ti.xcom_pull(task_ids="extract_orders", key="row_count")
+    print(f"Validated {count} rows located at external URI: {uri}")
+
+@dag(schedule="@daily", start_date=datetime(2026, 1, 1), catchup=False)
+def xcom_reference_passing_dag():
+    extract_orders = PythonOperator(
+        task_id="extract_orders",
+        python_callable=extract_to_object_store,
+    )
+
+    validate_orders = PythonOperator(
+        task_id="validate_orders",
+        python_callable=validate_and_log,
+    )
+
+    # TaskFlow API automatically uses 'return_value' XCom key for returned dictionaries
+    @task
+    def generate_audit_metadata(partition_date: str) -> dict:
+        return {"audit_date": partition_date, "status": "VERIFIED"}
+
+    @task
+    def publish_audit(metadata: dict) -> None:
+        print(f"Publishing audit record: {metadata['audit_date']} -> {metadata['status']}")
+
+    extract_orders >> validate_orders
+    audit_payload = generate_audit_metadata("{{ ds }}")
+    validate_orders >> audit_payload
+    publish_audit(audit_payload)
+
+xcom_reference_passing_dag()
+\end{lstlisting}
+
+\subsection{External System Integration: Connections and Hooks}
+Interfacing with external databases, APIs, and cloud platforms requires decoupling security credentials from workflow logic.
+Airflow achieves this separation through \textbf{Connections} and \textbf{Hooks}.
+
+\begin{itemize}
+    \item \textbf{Airflow Connection:} A securely stored set of configuration credentials managed via the Airflow UI (\texttt{Admin $\to$ Connections}), CLI, or external secrets backend.
+    A Connection comprises four primary attributes:
+    \begin{enumerate}
+        \item \texttt{conn\_id}: A unique string identifier referenced by tasks (e.g., \texttt{my\_postgres}).
+        \item \texttt{conn\_type}: The target system or provider type (e.g., \texttt{postgres}, \texttt{mysql}, \texttt{aws}, \texttt{snowflake}, \texttt{google\_cloud\_platform}).
+        \item \textbf{Credentials \& Host:} The network hostname, port, login username, password, or access token.
+        \item \textbf{Extras:} A JSON-formatted field for provider-specific connection parameters (such as SSL modes or IAM role ARNs).
+    \end{enumerate}
+    \item \textbf{Airflow Hook:} A high-level Python abstraction layer that consumes a \texttt{conn\_id} to establish authenticated sessions and execute commands against an external system.
+    Without a Hook, an engineer must manually retrieve credentials, manage database driver connections, execute queries, and handle socket cleanup; a Hook encapsulates this boilerplate behind a standardized interface.
+\end{itemize}
+
+\begin{lstlisting}[caption={Using \texttt{PostgresHook} to query an external PostgreSQL database via a stored Airflow Connection.},label={lst:postgres_hook}]
+from airflow.providers.postgres.hooks.postgres import PostgresHook
+
+# Instantiate the Hook referencing the saved Connection ID configured in Admin -> Connections
+hook = PostgresHook(
+    postgres_conn_id="my_postgres"
+)
+
+# Execute SQL query and retrieve records without managing low-level driver sockets
+results = hook.get_records(
+    "SELECT * FROM customers"
+)
+print(results)
+\end{lstlisting}
+
+Table~\ref{tab:abstraction_hierarchy} summarizes the structural hierarchy of Airflow's core abstractions.
+Note that engineers rarely need to instantiate Hooks manually if a dedicated Operator already exists: most Operators instantiate and invoke Hooks internally.
+
+\begin{table}[htbp]
+\centering
+\caption{Hierarchy of Core Abstractions in Apache Airflow}
+\label{tab:abstraction_hierarchy}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Concept} & \textbf{Architectural Role} & \textbf{Functional Meaning} \\ \midrule
+\textbf{DAG} & Workflow Blueprint & Defines the overall end-to-end workflow topology and schedule. \\
+\textbf{Task} & Execution Node & Represents a single instantiated unit of work within the DAG. \\
+\textbf{Operator} & The Job Template & Specifies \textit{what} work should be done (e.g., execute a SQL query). \\
+\textbf{Hook} & The Connector & Implements \textit{how} to communicate with the external system (e.g., PostgreSQL driver session). \\
+\textbf{Connection} & Saved Credentials & Stores \textit{what details} are needed to authenticate (hostname, port, username, password). \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 3: TEMPORAL SEMANTICS, IDEMPOTENCY, AND BACKFILLING
+% ============================================================================
+\section{Temporal Semantics, Idempotency, and Backfilling}
+
+\subsection{The Philosophy of Time in Data Platforms}
+Operating a data platform at scale requires shifting how engineers reason about time.
+Production workflows are not merely imperative scripts that execute at the current wall-clock instant; rather, they are deterministic functional mappings that compute data states over discrete, immutable logical time intervals.
+
+\subsection{Mathematical Formalization of Pipeline Idempotency}
+In pure mathematics, a unary operation $f$ is defined as \textbf{idempotent} if applying the operation multiple times yields the exact same result as applying it once:
+\begin{equation}
+    f(f(x)) = f(x)
+\end{equation}
+
+We extend this formal definition to distributed data engineering.
+Let the state of an enterprise data warehouse at discrete logical time step $t$ be represented by a state vector $S_t$.
+Let $D_i$ denote the immutable input dataset corresponding to a specific logical partition $i$ (for example, one calendar day of transactional events).
+A batch pipeline execution over partition $D_i$ defines a state transformation function $T$ mapping the prior warehouse state $S_{t-1}$ and partition $D_i$ to a new state $S_t$.
+
+\begin{definition}[Strict Pipeline Idempotency]
+A data pipeline transformation $T$ is strictly idempotent if and only if, for a given prior state $S_{t-1}$ and fixed input partition $D_i$:
+\begin{equation}
+    T\big(T(S_{t-1}, D_i), D_i\big) = T(S_{t-1}, D_i) = S_t
+    \label{eq:idempotency}
+\end{equation}
+That is, regardless of how many times transformation $T$ is applied to the state resulting from $S_{t-1}$ using input dataset $D_i$, the resulting warehouse state $S_t$ remains mathematically invariant.
+\end{definition}
+
+An \textbf{idempotent DAG} is a workflow that produces the exact same target data state whether executed once or re-executed arbitrarily many times with identical input parameters \cite{beauchemin2017functional,kleppmann2017ddia}.
+Guaranteeing DAG-level idempotency requires ensuring that every constituent task $v \in V$ within the DAG satisfies Equation~\eqref{eq:idempotency}.
+
+\subsection{Historical Backfilling and Catchup}
+\textbf{Backfilling} in Apache Airflow is the automated generation and execution of DAG runs for historical logical dates or past data intervals.
+In production operations, historical reprocessing is a routine engineering requirement rather than an exceptional event, driven by four primary scenarios:
+\begin{enumerate}
+    \item \textbf{Missed Scheduled Runs:} Recovering intervals missed while the Airflow infrastructure experienced downtime or while a DAG was paused.
+    \item \textbf{New Business Requirements:} Populating a newly deployed analytical table across historical intervals (for example, deploying a new user-behavior pipeline today and backfilling the previous two years of daily partitions by setting \texttt{start\_date} to two years ago).
+    \item \textbf{Defect Remediation (Bug Fixes):} Recomputing historical partitions (e.g., the past 90 days) after correcting a flaw in transformation or aggregation logic.
+    \item \textbf{Late-Arriving or Newly Onboarded Source Data:} Integrating historical batches delivered retroactively from external vendors.
+\end{enumerate}
+
+Automated backfilling and task retries rely entirely on the mathematical idempotency of the underlying pipeline tasks.
+
+\subsection{State Transition Analysis: Non-Idempotent vs. Idempotent Writes}
+Consider a daily batch pipeline that loads sales transactions $D_i$ into a warehouse table and computes daily revenue.
+Suppose the task writes records to the database, experiences a transient network timeout before reporting completion to Airflow, and is automatically retried by the scheduler.
+
+\begin{itemize}
+    \item \textbf{Non-Idempotent Execution (Blind Append):} If the write operation acts as an unguarded append, the state transition is:
+    \begin{equation}
+        S_t = S_{t-1} + D_i \implies S_{\text{retry}} = S_{t-1} + 2D_i
+    \end{equation}
+    Retrying the failed task duplicates the inserted records and corrupts downstream financial metrics by doubling reported revenue.
+    \item \textbf{Idempotent Execution (Deterministic Overwrite / Upsert):} If the write operation employs a deterministic mechanism---such as a partition overwrite, a transactional \texttt{MERGE}/\texttt{UPSERT} keyed on primary transaction IDs, or an atomic \texttt{DELETE WHERE partition\_date = ds} preceding \texttt{INSERT}---the retry transition is:
+    \begin{equation}
+        S_{\text{retry}} = (S_{t-1} - D_i) + D_i = S_t
+    \end{equation}
+    Data integrity is preserved across arbitrary retries and manual reruns.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Impact of Retry and Manual Rerun Operations on Daily Revenue Calculation}
+\label{tab:idempotent_revenue}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Execution Event} & \textbf{Non-Idempotent (Append)} & \textbf{Idempotent (Overwrite/Upsert)} \\ \midrule
+First Scheduled Run & \$10,000 & \$10,000 \\
+Automated Task Retry & \$20,000 & \$10,000 \\
+Manual Engineer Rerun & \$30,000 & \$10,000 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Five Pillars of Idempotency in Batch Data Engineering}
+Enforcing idempotency across all batch pipelines provides five critical operational guarantees:
+\begin{enumerate}
+    \item \textbf{Safe Failure Recovery and Automated Retries:} If a job processing one million transactions writes to the target warehouse but crashes immediately before Airflow records task success, an idempotent retry reconciles the state without inserting duplicate rows.
+    \item \textbf{Accurate Data and Reliable Analytical Metrics:} Prevents silent metric inflation across retries, as demonstrated in Table~\ref{tab:idempotent_revenue}.
+    \item \textbf{Safe Backfills and Historical Corrections:} Reprocessing a 90-day window after a bug fix cleanly replaces obsolete outputs with corrected partitions rather than mixing stale and updated records.
+    \item \textbf{Predictable Downstream Data Lineage:} Batch transformations feed enterprise data warehouses, executive dashboards, regulatory reports, and machine learning feature stores (Figure~\ref{fig:downstream_lineage}).
+    Idempotency prevents upstream reruns from silently corrupting downstream consumers.
+    \item \textbf{Safer Parallel Execution and Operational Recovery:} When combined with database constraints, atomic writes, and concurrency controls, idempotency protects against race conditions if overlapping runs or concurrent workers process the same logical batch, eliminating manual destination cleanup.
+\end{enumerate}
+
+\insertdiagram{figures/slide36_downstream_lineage.png}{0.75}{Downstream lineage propagation: Raw transactions $\to$ Idempotent batch transformation $\to$ Data warehouse $\to$ Dashboards, reports, and ML features.}{fig:downstream_lineage}
+
+\begin{keyconcept}{The Five-Point Idempotency Verification Checklist}
+Before deploying any batch task to production, engineers must verify five foundational questions:
+\begin{enumerate}
+    \item What is the exact unit of work (a logical date, table partition, file, or set of event IDs)?
+    \item What happens to the target state if the task executes twice for the exact same input?
+    \item What happens if the task crashes \textit{after} writing output data but \textit{before} reporting success to the orchestrator?
+    \item Can a historical interval be re-executed without generating duplicate records?
+    \item Can concurrent task executions safely write to the same target destination without corrupting partitions?
+\end{enumerate}
+\end{keyconcept}
+
+% ============================================================================
+% SECTION 4: APACHE AIRFLOW 3 SYSTEM ARCHITECTURE
+% ============================================================================
+\section{Version Context: Airflow 2.10.5 and the Airflow 3 Evolution}
+
+The implemented Docker stack in this project is pinned to Apache Airflow
+2.10.5. It uses a webserver, scheduler, LocalExecutor, and PostgreSQL metadata
+database as documented in the project architecture above. This section is a
+forward-looking comparison with Airflow 3 and must not be interpreted as the
+runtime topology used for the recorded experiments.
+
+\subsection{Security Isolation and Component Topology}
+Apache Airflow 3 introduces a foundational architectural boundary: \textbf{user-defined code no longer possesses direct network or credential access to the Airflow Metadata Database} \cite{airflow_docs_2026}.
+Instead, all communication from Workers, DAG Processors, and Triggerers is mediated through an internal or standalone \textbf{API Server} using the \textbf{Task Execution Interface (Task SDK)}.
+
+\insertdiagram{figures/slide39_airflow3_architecture.png}{0.92}{Apache Airflow 3 System Architecture illustrating isolated DAG Processors, Triggerers, Scheduler/Executor, Workers communicating via the Task SDK, API Server, and Metadata Database.}{fig:airflow3_arch}
+
+\subsection{Seven-Stage End-to-End Execution Lifecycle}
+When an engineer deploys a DAG file into an Apache Airflow 3 environment, the system executes a rigorous seven-stage control loop:
+
+\begin{enumerate}[label=\textbf{Step \arabic*:}]
+    \item \textbf{DAG Parsing and Serialization:} The isolated \textbf{DAG Processor} parses the Python files inside the \texttt{dags/} folder and transmits a serialized JSON representation of each DAG (via its in-process API server) to be stored in the \textbf{Airflow Metadata Database}.
+    \item \textbf{Schedule and Asset Evaluation:} The \textbf{Scheduler} continuously inspects the serialized DAGs in the Metadata Database to determine whether any workflow is eligible for execution, evaluating time-based schedules against current wall-clock time as well as data-aware updates emitted by \texttt{AssetWatchers}.
+    \item \textbf{Run Instantiation and Executor Delegation:} Once the Scheduler determines that a DAG is ready for its next run, its configured \textbf{Executor} determines how and where to execute the initial root task instance(s) of the DAG run.
+    \item \textbf{Task Queueing and Worker Polling:} The root task instances transition to the \texttt{scheduled} and \texttt{queued} states.
+    Distributed \textbf{Workers} continuously poll the execution queue for queued task instances matching their capabilities.
+    \item \textbf{Isolated Task Execution via Task SDK:} The Worker claiming the task instance executes the workload.
+    During execution, if the task requires an Airflow Connection or Variable, the Worker issues a request over the \textbf{Task Execution Interface (Task SDK)} to the \textbf{API Server}, which retrieves the secret from the Metadata Database and returns it to the Worker.
+    The Worker streams execution logs directly to configured external log storage and reports terminal status and XCom payloads back through the API Server to the Metadata Database.
+    \item \textbf{Dependency Resolution Loop:} The Scheduler monitors task instance status updates persisted in the Metadata Database to evaluate whether downstream task dependencies are now satisfied.
+    \item \textbf{Downstream Scheduling and UI Observability:} As upstream dependencies complete, the Scheduler queues subsequent downstream task instances until the entire DAG run reaches a terminal state.
+    Concurrently, the \textbf{Airflow UI}---served by the API Server---queries the Metadata Database to display real-time DAG topologies, task statuses, and execution logs.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 5: ARCHITECTURAL SEPARATION: ORCHESTRATION VS. COMPUTE PLANES
+% ============================================================================
+\section{Airflow in a Spark Data Platform: Orchestration vs. Compute Planes}
+
+\subsection{Decoupling Control Flow from Distributed Computation}
+In a modern enterprise big data platform, Apache Airflow and Apache Spark (interfaced via PySpark) solve two orthogonal, non-competing engineering problems \cite{zaharia2016apache,armbrust2015spark}:
+\begin{itemize}
+    \item \textbf{Apache Airflow (The Orchestration Plane):} Governs workflow control flow---determining \textit{what} runs, \textit{when} it runs, in \textit{what} topological order, and \textit{how} to recover from system failures.
+    \item \textbf{Apache Spark / PySpark (The Compute Plane):} Governs distributed data processing---defining and executing large-scale relational transformations, joins, and aggregations across partitioned cluster memory and CPU cores.
+\end{itemize}
+
+\insertdiagram{figures/slide42_planes_separation.png}{0.85}{Architectural layering of a modern data platform: the Orchestration Plane (Apache Airflow), the Compute Plane (Apache Spark / PySpark), and the shared Data and Storage Systems layer.}{fig:planes_separation}
+
+As illustrated in Figure~\ref{fig:planes_separation}, Airflow resides strictly on the \textbf{Orchestration Plane}, issuing control signals, submitting job specifications, and tracking task state transitions.
+PySpark resides on the \textbf{Compute Plane}---encompassing the Spark Driver, cluster Executors, and Cluster Manager---which reads from and writes to the underlying \textbf{Data and Storage Systems} layer (object storage, data lakes, lakehouse tables, and enterprise data warehouses).
+
+\subsection{Comparative Analysis of Plane Abstractions and Execution Plans}
+Although both Airflow and Spark construct directed graphs to plan work, their plans operate at fundamentally different levels of abstraction (Table~\ref{tab:planes_comparison}).
+
+\begin{table}[htbp]
+\centering
+\caption{Architectural Comparison Between the Orchestration Plane (Airflow) and Compute Plane (PySpark)}
+\label{tab:planes_comparison}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Dimension} & \textbf{Orchestration Plane (Apache Airflow)} & \textbf{Compute Plane (Apache Spark / PySpark)} \\ \midrule
+\textbf{Core Abstractions} & DAGs, Tasks, Operators, and cross-system execution dependencies. & DataFrames/RDDs, Logical and Physical Query Plans, and Data Partitions. \\ \addlinespace
+\textbf{Primary Capabilities} & Multi-system coordination (SQL, Spark, APIs, file transfers); schedule/event triggering; operational control (retries, timeouts, backfills, concurrency limits, SLAs). & Distributed execution across cluster executors; Catalyst query optimization; partitioning and shuffle management; memory/disk caching and spilling; lazy evaluation. \\ \addlinespace
+\textbf{Execution Plan Scope} & \textbf{Workflow Plan:} Controls operational sequencing across independent systems; manages \textit{job lifecycles}. & \textbf{Compute Plan:} Controls physical data operations inside a single Spark application; manages \textit{dataset computation}. \\ \addlinespace
+\textbf{Graph Semantics} & Nodes represent actionable workflow tasks; edges represent execution state dependencies. & Nodes represent relational transformations, execution stages, and partition shuffle exchanges. \\ \addlinespace
+\textbf{Golden Operational Rule} & Keep tasks focused strictly on control flow and state management; never run compute-heavy data loops on Airflow workers. & Focus strictly on distributed data transformation efficiency; do not use Spark to orchestrate cross-system business workflows. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{End-to-End Integration Pattern: Airflow Orchestrates, Spark Computes}
+When Airflow and Spark collaborate in production, every batch execution progresses through four coordinated stages:
+\begin{enumerate}[label=\textbf{Stage \arabic* ---}]
+    \item \textbf{Orchestrate:} Airflow schedules the workflow run, verifies upstream readiness prerequisites, and renders runtime parameters (such as the logical execution date \texttt{\{\{ ds \}\}}).
+    \item \textbf{Submit:} An Airflow integration operator (such as \texttt{SparkSubmitOperator}) submits the packaged PySpark application to the target cluster execution platform (YARN, Kubernetes, or Databricks) \cite{airflow_spark_provider}.
+    \item \textbf{Compute:} The Spark Driver coordinates distributed Executors to read input partitions in parallel, execute relational transformations, and write idempotent output partitions to shared storage.
+    \item \textbf{Resume Workflow:} Airflow captures the terminal exit status of the Spark application.
+    If the job succeeded, Airflow triggers downstream data-quality validation tasks; if it failed, Airflow enforces its configured retry and alerting policies.
+\end{enumerate}
+
+\insertdiagram{figures/slide46_airflow_spark_flow.png}{0.85}{Four-stage operational handshake between Apache Airflow and Apache Spark: Orchestrate, Submit, Compute, and Resume Workflow.}{fig:airflow_spark_handshake}
+
+Listings~\ref{lst:spark_dag} and \ref{lst:pyspark_idempotent_job} provide a
+compact, platform-neutral illustration of this separation. They are not the
+project's production files: the implemented Airflow 2.10.5 DAG and its three
+Spark applications are documented in the preceding project sections and live
+under \texttt{dags/} and \texttt{scripts/} in the repository.
+
+\begin{lstlisting}[caption={Generic Airflow 3 illustration of input verification, Spark submission, and output validation; not the repository DAG.},label={lst:spark_dag}]
+from datetime import datetime
+from airflow.sdk import dag, task
+from airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator
+
+@dag(
+    dag_id="spark_data_pipeline",
+    schedule="@daily",
+    start_date=datetime(2026, 1, 1),
+    catchup=False,
+)
+def spark_data_pipeline():
+
+    @task
+    def check_inputs():
+        # Verify required upstream input partitions are available in object storage.
+        pass
+
+    run_spark = SparkSubmitOperator(
+        task_id="run_spark",
+        application="/opt/spark-jobs/process_data.py",
+        conn_id="spark_default",
+        application_args=["--run-date", "{{ ds }}"],
+        name="data-processing-job",
+    )
+
+    @task
+    def validate_outputs():
+        # Verify output schema, partition freshness, row counts, and business rules.
+        pass
+
+    check_inputs() >> run_spark >> validate_outputs()
+
+spark_data_pipeline()
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Generic companion PySpark illustration of dynamic partition overwrite; not the repository cleaning job.},label={lst:pyspark_idempotent_job}]
+import argparse
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Daily Customer Revenue Aggregation")
+    parser.add_argument("--run-date", required=True, help="Logical execution date (YYYY-MM-DD)")
+    return parser.parse_args()
+
+def main() -> None:
+    args = parse_args()
+    run_date = args.run_date
+
+    # Configure dynamic partition overwrite so re-running a date replaces ONLY that partition
+    spark = (
+        SparkSession.builder
+        .appName(f"data-processing-job-{run_date}")
+        .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+        .getOrCreate()
+    )
+
+    raw_input_path = f"s3a://enterprise-data-lake/raw/transactions/dt={run_date}/"
+    curated_output_path = "s3a://enterprise-data-lake/curated/daily_customer_revenue/"
+
+    # Read raw partition, deduplicate on transaction_id, and aggregate metrics
+    raw_df = spark.read.parquet(raw_input_path)
+    curated_df = (
+        raw_df
+        .dropDuplicates(["transaction_id"])
+        .filter(F.col("status") == "COMPLETED")
+        .groupBy("customer_id")
+        .agg(
+            F.sum("amount").alias("daily_revenue"),
+            F.count("transaction_id").alias("transaction_count"),
+        )
+        .withColumn("dt", F.lit(run_date))
+    )
+
+    # Idempotent write: overwrites strictly the partition dt == run_date
+    (
+        curated_df.write
+        .mode("overwrite")
+        .partitionBy("dt")
+        .parquet(curated_output_path)
+    )
+
+    spark.stop()
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsection{Division of Failure Handling Responsibilities}
+Production pipeline resilience depends on a well-defined division of fault-tolerance responsibilities between the Compute Plane and the Orchestration Plane (Table~\ref{tab:failure_matrix}).
+Whereas Apache Spark handles fine-grained intra-job recovery (such as recomputing lost RDD/DataFrame partitions when an individual Spark task or executor fails), Apache Airflow governs coarse-grained lifecycle recovery across systems.
+
+\begin{longtable}{@{}p{0.26\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\caption{Division of Failure Handling Responsibilities Across Compute and Orchestration Planes}
+\label{tab:failure_matrix} \\
+\toprule
+\textbf{Failure Scenario} & \textbf{Spark / Compute Plane Responsibility} & \textbf{Airflow / Orchestration Plane Responsibility} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Failure Scenario} & \textbf{Spark / Compute Plane Responsibility} & \textbf{Airflow / Orchestration Plane Responsibility} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+One Spark task fails & Attempt stage/task recovery or internal retry where supported. & No direct intervention required if the overall Spark application eventually succeeds. \\ \addlinespace
+An executor node is lost & Reallocate and recompute affected partition lineage on surviving executors. & Monitor the overall Spark application outcome until terminal state. \\ \addlinespace
+Spark application terminates unsuccessfully & Report non-zero exit code / application failure to the cluster manager. & Mark the Airflow task instance as \texttt{failed} and apply task retry or alert policies. \\ \addlinespace
+Source files have not arrived & Cannot synthesize missing upstream input data. & Wait via Sensors, defer execution, retry, or fail according to workflow design. \\ \addlinespace
+Data-quality check fails after processing & Spark compute job has already completed successfully. & Halt downstream publication, trigger remediation tasks, and notify data owners. \\ \addlinespace
+Downstream warehouse is unavailable & Outside the scope of the completed Spark job. & Retry the downstream loading task independently without re-running Spark. \\ \addlinespace
+Airflow worker or scheduler fails & Spark cluster job may continue running independently on YARN/K8s. & Recover orchestration state upon restart and reconcile the external job's actual status. \\ \addlinespace
+Retried pipeline writes duplicate output & Depends strictly on the Spark application's output write design. & Coordinates retries and backfills, but does \textbf{not} automatically guarantee exactly-once output effects. \\
+\end{longtable}
+
+\subsubsection{Why Orchestration Retries Alone Are Not Idempotent}
+Consider the boundary failure mode highlighted in the final two rows of Table~\ref{tab:failure_matrix}: a Spark application finishes writing its output partitions to storage successfully, but the Airflow worker loses network connectivity with the cluster manager immediately before receiving the final success signal.
+Airflow marks the task as failed and triggers a retry, submitting the exact same Spark application a second time for the same logical date.
+Simple workflow retries do not guarantee exactly-once data processing; engineers must pair Airflow's retry orchestration with idempotent write patterns inside PySpark (such as dynamic partition overwrites shown in Listing~\ref{lst:pyspark_idempotent_job} or ACID Lakehouse merges) to prevent duplicate output records.
+
+\subsection{Performance Tuning, Resource Allocation, and Common Pitfalls}
+When diagnosing pipeline performance bottlenecks, engineers must first isolate which plane is responsible for the latency:
+\begin{itemize}
+    \item \textbf{Orchestration Plane Optimization (Airflow):} Addresses DAG parsing latency, scheduler loop delays, task queueing backlogs, worker slot saturation, and pool concurrency limits.
+    \item \textbf{Compute Plane Optimization (Spark):} Addresses executor memory and CPU allocation, partition count and skew tuning, shuffle spill reduction, and join strategy selection (e.g., broadcast hash joins vs. sort-merge joins).
+    \item \textbf{Cross-Plane Resource Throttling:} Engineers should configure \textbf{Airflow Pools} to cap the maximum number of concurrent Spark jobs submitted simultaneously, while configuring \textbf{Cluster Manager Quotas} (in YARN or Kubernetes) to bound the physical CPU and memory consumed per Spark application.
+\end{itemize}
+
+\begin{antipattern}{Five Architectural Pitfalls in Airflow--Spark Platforms}
+\begin{enumerate}
+    \item \textbf{Anti-Pattern 1:} Executing heavy dataset transformations directly inside Airflow Python tasks (\texttt{PythonOperator}).
+    \item \textbf{Anti-Pattern 2:} Attempting to use Apache Spark as a general-purpose cross-system workflow orchestrator.
+    \item \textbf{Anti-Pattern 3:} Passing large datasets or DataFrames between tasks via Airflow XCom metadata instead of shared external storage.
+    \item \textbf{Anti-Pattern 4:} Confusing \textit{Airflow task parallelism} (running distinct workflow tasks concurrently) with \textit{Spark data parallelism} (processing dataset partitions concurrently across cluster executors).
+    \item \textbf{Anti-Pattern 5:} Assuming that a green task completion status guarantees data correctness (omitting explicit post-processing data-quality validation gates).
+\end{enumerate}
+\end{antipattern}
+
+\subsubsection{Architectural Decision Framework}
+\begin{itemize}
+    \item \textbf{Use Apache Airflow when:} Coordinating multi-step pipelines, managing cross-system dependencies, enforcing retries/SLAs/alerts, and governing workflow state visibility.
+    \item \textbf{Use PySpark when:} Processing large structured or unstructured datasets, executing distributed joins and aggregations, or computing machine learning features across cluster nodes.
+    \item \textbf{Combine Both when:} Building resilient, scalable, end-to-end production data platforms with automated data-quality gates.
+\end{itemize}
+
+% ============================================================================
+% SECTION 6: ANTI-PATTERN ANALYSIS: HEAVY PROCESSING IN AIRFLOW
+% ============================================================================
+\section{Anti-Pattern Deep-Dive: Heavy Data Processing Inside Airflow Workers}
+
+\subsection{Anatomy of In-Worker Pandas Execution}
+Practitioners transitioning from single-node data science into data engineering frequently embed heavy \texttt{pandas} transformations directly inside an Airflow \texttt{PythonOperator}, as shown in Listing~\ref{lst:pandas_antipattern}.
+
+\begin{lstlisting}[caption={Anti-Pattern: Executing unpartitioned, memory-intensive Pandas aggregations directly inside an Airflow worker via \texttt{PythonOperator}.},label={lst:pandas_antipattern}]
+from airflow.operators.python import PythonOperator
+import pandas as pd
+
+def transform_data():
+    # Anti-pattern: Loads entire S3 dataset into the Airflow worker's local RAM
+    df = pd.read_parquet("s3://data-lake/raw/events/")
+    result = df.groupby("customer_id").sum()
+    result.to_parquet("s3://data-lake/processed/events/")
+
+transform_task = PythonOperator(
+    task_id="transform_data",
+    python_callable=transform_data,
+)
+\end{lstlisting}
+
+When Airflow executes \texttt{transform\_task}, the Airflow worker spawns a local Python subprocess, downloads the entire Parquet dataset into the worker host's RAM, executes single-machine CPU aggregations, and writes the output back to S3.
+This conflates orchestration execution with heavy data processing and subjects the pipeline to six severe architectural limitations:
+
+\begin{enumerate}
+    \item \textbf{Single-Machine Memory and CPU Constraints:} Pandas operations are bound by the physical RAM and CPU cores of a single Airflow worker node.
+    Joins, sorts, groupings, and intermediate DataFrame copies multiply memory pressure; once dataset volume exceeds worker RAM, the task terminates with an Out-Of-Memory (\texttt{OOMKilled}) error rather than scaling out horizontally.
+    Provisioning larger worker VMs represents costly vertical scaling rather than distributed computation.
+    \item \textbf{Starvation of Shared Orchestration Worker Capacity:} Airflow workers are shared infrastructure responsible for executing lightweight control tasks across dozens or hundreds of DAGs.
+    Monopolizing worker CPU and memory with long-running DataFrame transformations causes worker saturation, task queue backlogs, SLA delays in unrelated DAGs, and worker process restarts.
+    \item \textbf{Prohibitive Scaling Economics:} As data volume grows from a few gigabytes to hundreds of gigabytes, scaling Airflow workers requires over-provisioning the entire orchestration cluster simply to accommodate a single heavy transformation task.
+    Conversely, offloading to Apache Spark allows dynamically allocating multiple distributed executors across a compute cluster and releasing them immediately upon job completion (though Spark still requires proper partitioning and memory tuning).
+    \item \textbf{Coarse-Grained Failure Recovery:} If a long-running Pandas task fails at 95\% completion, Airflow must restart the entire Python callable from scratch unless custom checkpointing code was manually engineered.
+    In contrast, Spark natively tracks partition lineage and retries failed tasks or stages inside its distributed engine before escalating to an Airflow-level job retry.
+    \item \textbf{Inefficient Inter-Task Data Transfer:} Passing DataFrames between consecutive tasks (\texttt{Task A $\to$ DataFrame $\to$ Task B}) abuses XCom serialization limits or relies on local worker disk paths that fail when subsequent tasks execute on different physical worker nodes.
+    \item \textbf{Dependency and Runtime Environment Coupling:} Installing heavy numerical, machine learning, or data-processing libraries directly into the Airflow worker container bloats the image size, introduces package version conflicts across teams, and forces full Airflow deployment cycles whenever a data-processing library is upgraded.
+    Packaging Spark applications and their dependencies as isolated job artifacts cleanly decouples the compute runtime from the orchestration runtime.
+\end{enumerate}
+
+\subsection{Legitimate Use Cases for Pandas in Airflow}
+The anti-pattern lies not in the \texttt{pandas} library or \texttt{PythonOperator} itself, but in applying them to large-scale data processing workloads.
+Using Pandas inside an Airflow task remains architecturally appropriate when all four of the following conditions hold:
+\begin{itemize}
+    \item The dataset is small (e.g., kilobytes or a few megabytes) and fits comfortably within worker memory margins.
+    \item The computation is short-lived and predictable in execution duration.
+    \item The task performs lightweight schema validation, small API response parsing, configuration inspection, or control-plane metadata preparation.
+    \item No distributed cluster execution is required.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Comprehensive Architectural Comparison: Heavy Processing in \texttt{PythonOperator} vs. Airflow Orchestrating Apache Spark}
+\label{tab:pandas_vs_spark}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Architectural Concern} & \textbf{Heavy Processing in \texttt{PythonOperator}} & \textbf{Airflow Orchestrating Apache Spark} \\ \midrule
+\textbf{Compute Model} & Single worker OS process per task. & Distributed execution across multiple Spark executors. \\ \addlinespace
+\textbf{Scaling Mechanism} & Vertical resizing or scaling of shared Airflow workers. & Independent horizontal scaling of Spark cluster resources. \\ \addlinespace
+\textbf{Memory Envelope} & Strictly bounded by a single worker's RAM. & Aggregated distributed memory across cluster executors. \\ \addlinespace
+\textbf{Resource Isolation} & Data processing competes directly with orchestration tasks. & Dedicated compute cluster or isolated job-level containers. \\ \addlinespace
+\textbf{Failure Handling} & Re-executes the entire Python callable from the beginning. & Spark retries failed partition tasks/stages; Airflow retries overall job lifecycle. \\ \addlinespace
+\textbf{Runtime Dependencies} & Tightly coupled to Airflow's Python environment. & Isolated within the Spark runtime image or packaged job artifact. \\ \addlinespace
+\textbf{Observability} & Limited to standard Airflow task logs. & Airflow orchestration state plus granular Spark UI stage/shuffle metrics. \\ \addlinespace
+\textbf{Cost Management} & Airflow workers remain provisioned and occupied during heavy compute. & Ephemeral compute clusters provisioned on demand and terminated post-job. \\ \addlinespace
+\textbf{Optimal Workload Fit} & Lightweight glue code, metadata parsing, and small validation datasets. & Large-scale joins, aggregations, ETL/ELT, and distributed analytics. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 7: SPARK CLUSTER EXECUTION ENVIRONMENTS
+% ============================================================================
+\section{Spark Execution Environments in Production Platforms}
+
+When Airflow triggers a Spark workload, the Spark application requires an underlying execution environment to host its Driver and Executor processes.
+Organizations typically deploy Spark across four primary execution environments depending on their infrastructure maturity:
+
+\subsection{Local Execution Mode}
+In \textbf{Local Execution} mode (\texttt{local[*]}), the Spark Driver and all executor threads run inside a single JVM process on a single machine rather than distributing work across a cluster.
+While indispensable for local unit testing, schema debugging, and CI validation, local mode provides no horizontal scalability and is unsuitable for large-scale production workloads.
+
+\insertdiagram{figures/slide63_spark_local.png}{0.68}{Classical Apache Spark architecture showing the Driver (\texttt{SparkContext}), Cluster Manager, and distributed Worker Executor processes (collapsed onto a single host in Local Mode).}{fig:spark_local}
+
+\subsection{Apache Hadoop YARN}
+\textbf{Apache Hadoop YARN (Yet Another Resource Negotiator)} is the traditional cluster resource manager deployed across on-premise and cloud-hosted Hadoop ecosystems.
+When Airflow submits a Spark job to YARN, the request reaches the central \textbf{Resource Manager} (comprising the Scheduler and Applications Manager), which allocates a container on a \textbf{Worker Node} (managed by a \textbf{Node Manager}) to run the Spark \textbf{Application Master} and provisions additional containers across the cluster for Spark Executors.
+YARN is a natural choice for enterprises operating established Hadoop and HDFS infrastructure.
+
+\insertdiagram{figures/slide63_spark_yarn.png}{0.85}{Apache Spark execution on Hadoop YARN: Client submission to the Resource Manager, Application Master instantiation, and container allocation across Node Managers.}{fig:spark_yarn}
+
+\subsection{Kubernetes (Cloud-Native Container Orchestration)}
+In cloud-native architectures, \textbf{Kubernetes (K8s)} serves as a unified container orchestration platform capable of scheduling Spark workloads directly without a dedicated Hadoop cluster.
+When \texttt{spark-submit} (or the Spark Kubernetes Operator) submits an application to the Kubernetes Master Node \textbf{API Server}, Kubernetes schedules a dedicated Pod for the \textbf{Spark Driver}, which subsequently requests dynamic \textbf{Executor Pods} across worker nodes (`Worker Node A`, `Worker Node B`).
+Containerized execution guarantees strict dependency isolation per job and aligns seamlessly with modern cloud-native DevOps practices.
+
+\insertdiagram{figures/slide63_spark_k8s.png}{0.80}{Apache Spark execution on Kubernetes: \texttt{spark-submit} communicates with the K8s API Server to schedule isolated Driver and Executor Pods across cluster worker nodes.}{fig:spark_k8s}
+
+\subsection{Managed Lakehouse Platforms: Databricks}
+Rather than operating raw cluster managers directly, many enterprises offload infrastructure management to a managed data platform such as \textbf{Databricks}.
+Databricks abstracts virtual machine provisioning, Spark runtime optimization (e.g., Photon engine), and autoscaling behind a managed job execution service.
+In this topology, Airflow does not invoke \texttt{SparkSubmitOperator} against a local binary; instead, Airflow uses provider integrations (such as \texttt{DatabricksSubmitRunOperator} or \texttt{DatabricksRunNowOperator}) to trigger pre-configured or ephemeral Databricks job clusters via REST API and monitor their completion status.
+
+\insertdiagram{figures/slide63_spark_databricks.png}{0.88}{Databricks managed job configuration interface invoked remotely by Apache Airflow provider operators.}{fig:spark_databricks}
+
+\begin{keyconcept}{Synthesizing Submission Mechanisms and Execution Infrastructure}
+Engineers must distinguish between the \textit{submission interface} and the \textit{execution infrastructure}: \texttt{SparkSubmitOperator} is an Airflow mechanism for submitting a Spark application, whereas \textbf{YARN} and \textbf{Kubernetes} provide the underlying cluster resource management infrastructure, and \textbf{Databricks} provides a fully managed platform-as-a-service layer.
+\end{keyconcept}
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{uci_online_retail}
+Chen, D. (2015).
+\textit{Online Retail} [Dataset].
+UCI Machine Learning Repository.
+\url{https://archive.ics.uci.edu/dataset/352/online+retail}
+
+\bibitem{airflow_210_docs}
+Apache Software Foundation. (2024--2025).
+\textit{Apache Airflow 2.10.5 Documentation: Core Concepts, DAGs, Tasks,
+Sensors, XComs, and Administration}.
+\url{https://airflow.apache.org/docs/apache-airflow/2.10.5/}
+
+\bibitem{airflow_docs_2026}
+Apache Software Foundation. (2025--2026).
+\textit{Apache Airflow 3 Documentation: Architecture, Concepts, Task SDK, and Serialized DAGs}.
+Retrieved from \url{https://airflow.apache.org/docs/}
+
+\bibitem{airflow_spark_provider}
+Apache Software Foundation. (2026).
+\textit{Apache Airflow Providers: Apache Spark (\texttt{SparkSubmitOperator}) Reference Guide}.
+Retrieved from \url{https://airflow.apache.org/docs/apache-airflow-providers-apache-spark/}
+
+\bibitem{zaharia2016apache}
+Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M. J., Ghodsi, A., Gonzalez, J., Shenker, S., \& Stoica, I. (2016).
+Apache Spark: A unified engine for big data processing.
+\textit{Communications of the ACM}, 59(11), 56--65.
+
+\bibitem{armbrust2015spark}
+Armbrust, M., Xin, R. S., Lian, C., Huai, Y., Liu, D., Bradley, J. K., Meng, X., Kaftan, T., Franklin, M. J., Ghodsi, A., \& Zaharia, M. (2015).
+Spark SQL: Relational data processing in Spark.
+In \textit{Proceedings of the 2015 ACM SIGMOD International Conference on Management of Data} (pp. 1383--1394).
+
+\bibitem{kleppmann2017ddia}
+Kleppmann, M. (2017).
+\textit{Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems}.
+O'Reilly Media. (Specifically Chapter 10: Batch Processing and Idempotency).
+
+\bibitem{harenslak2021data}
+Harenslak, B., \& de Ruiter, J. (2021).
+\textit{Data Pipelines with Apache Airflow}.
+Manning Publications.
+
+\bibitem{beauchemin2017functional}
+Beauchemin, M. (2017).
+Functional Data Engineering --- A Set of Best Practices (Idempotency, Reproducibility, and Partition Mutability in Apache Airflow).
+\textit{ACM Queue / Medium Data Engineering Series}.
+
+\end{thebibliography}
+
+\end{document}

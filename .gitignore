@@ -35,3 +35,16 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# LaTeX build intermediates (the reviewed PDF may be committed explicitly)
+latex/*.aux
+latex/*.bbl
+latex/*.blg
+latex/*.fdb_latexmk
+latex/*.fls
+latex/*.lof
+latex/*.log
+latex/*.lot
+latex/*.out
+latex/*.synctex.gz
+latex/*.toc
