@@ -504,8 +504,6 @@ def main(argv=None):
             sigma_multiplier=args.sigma_multiplier,
             amount_threshold=args.amount_threshold,
             single_day=args.date is not None)
-        if exit_code != EXIT_OK:
-            raise RuntimeError(f"pyspark_anomalies finished with error code {exit_code}: {summary}")
     except Exception as exc:
         log.exception("pyspark_anomalies encountered fatal error: %s", exc)
         raise
